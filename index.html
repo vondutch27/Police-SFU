@@ -98,7 +98,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #inv .ibox>img{width:100%;height:100%;display:block;image-rendering:pixelated}
 #islots button{position:absolute;width:11.95%;height:23.9%;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6%}
 #islots button.sel{box-shadow:0 0 0 3px #f6d36a inset,0 0 14px #f6d36a88}
-#islots i{display:block;width:78%;height:78%;background:url(assets/items.png) no-repeat;background-size:1700% 100%;image-rendering:pixelated}
+#islots i{display:block;width:78%;height:78%;background:url(assets/items.png) no-repeat;background-size:2000% 100%;image-rendering:pixelated}
 #ix{position:absolute;left:88.6%;top:13.2%;width:6.2%;height:12.2%;border:0;background:none;cursor:pointer}
 #iinfo{width:min(96vw,760px);min-height:5.2em;font:500 clamp(16px,2.2vh,20px)/1.3 "Pixelify Sans",monospace;color:#f7ecc9;background:#3a2a22;border:3px solid #c9963a;box-shadow:0 0 0 3px #1b1a2e;padding:10px 14px}
 #iinfo b{display:block;font-weight:700;color:#f6d36a;font-size:1.1em;margin-bottom:2px}
@@ -109,7 +109,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </head>
 <body>
 <div id="game">
-  <div id="top"><b id="score">Score: 0 of 43</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
+  <div id="top"><b id="score">Score: 0 of 62</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
   <div id="stage"><canvas id="cv" width="941" height="1672"></canvas><div id="pts"></div><div id="fade"></div><div id="banner" aria-live="polite"></div>
     <div id="dlg" role="dialog" aria-live="polite" aria-labelledby="dh"><div class="frame st"><div class="panel st"><h2 id="dh"></h2><div id="db"></div><div id="opts" hidden></div><div class="btns"><button class="btn pri st" id="bPri" type="button">OK</button><button class="btn sec st" id="bSec" type="button">Skip</button></div></div></div></div>
   </div>
@@ -139,7 +139,7 @@ const fine=matchMedia('(pointer:fine)').matches;
 
 /* ---------- assets ---------- */
 const IMG={};
-const files={apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
+const files={yard:'assets/bg_yard.jpg',ypatch:'assets/yard_patch.png',apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
 let loaded=0;const total=Object.keys(files).length;
 for(const k in files){const i=new Image();i.onload=()=>{if(++loaded===total)boot()};i.src=files[k];IMG[k]=i}
 // walk atlases: cell size, content height, foot offset from cell bottom, row per direction
@@ -149,7 +149,7 @@ const PRU={cw:133,ch:210,body:198,foot:6,rows:{down:0,left:1,right:2,up:3,downle
 const GIRL={cw:128,ch:205,body:193,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
 
 /* ---------- state ---------- */
-const S={score:0,max:43,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook','cellphone','credit card','briefcase'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
+const S={score:0,max:62,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook','cellphone','credit card','briefcase'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
 const P={x:470,y:1470,dir:'up',moving:false,dist:0,path:[],onArrive:null};
 const R={x:420,y:1300,dir:'right',moving:false,dist:0,path:[],wait:2,hold:false,speed:110,stride:15,img:'girl',meta:GIRL,size:0.9,
   pts:[[250,1300],[380,1250],[520,1265],[470,1370],[320,1370],[560,1330]]};   // Rachel Marsh
@@ -178,6 +178,7 @@ const SC={
   apark:{bg:'apark',label:()=>'Williams Airport',scale:y=>0.42+(y-1560)/105*0.05,via:[],walk:(x,y)=>y>=1560&&y<=1665&&x>=30&&x<=610},
   across:{bg:'across',label:()=>P.y<958?'Terminal Curb':P.y<1430?'Crosswalk':'Crosswalk',scale:y=>0.49+(y-880)/680*0.37,via:[],walk:(x,y)=>y>=870&&y<=1650&&x>=40&&x<=900},
   aconc:{bg:'aconc',label:()=>'Concourse',scale:y=>0.41+(y-1050)/600*0.41,via:[[560,1250]],walk:(x,y)=>{if(y<1050||y>1650||x<60||x>880)return false;if(x>590&&y<1170)return false;return true}},
+  yard:{bg:'yard',label:()=>'Pier 7 Yard',scale:y=>0.58+(y-930)/700*0.32,via:[[600,1330],[640,980]],walk:(x,y)=>{if(y<950||y>1650||x<135||x>925)return false;if(x>690&&y>995&&y<1262)return false;return true}},
   hall:{bg:'hall',label:()=>'Main Hallway',scale:y=>0.43+(y-920)/730*0.37,via:[[440,1010],[420,1460],[300,1230],[520,935],[720,930]],
     walk:(x,y)=>{if(y<925||y>1650||x<25||x>915)return false;return !inPoly(x,y,STAIRS)&&!inPoly(x+16,y,STAIRS)&&!inPoly(x,y-12,STAIRS)}},
 };
@@ -233,7 +234,7 @@ Object.assign(OBJ,{
   hskylight:{scene:'hall',name:'skylights',w:['skylights','high windows','windows','clerestory','ceiling','beams','lights','lamps'],at:null,look:'More clerestory windows. Somebody decided the station needed light from above. Probably the same somebody who never fixed the air conditioner.'},
   cuffs:{name:'handcuffs',w:['handcuffs','cuffs','hand cuffs','bracelets'],inv:true,look:'Department-issue Peerless handcuffs. The key is on your belt, where it belongs.'},
   beretta:{name:'beretta',w:['beretta','gun','pistol','sidearm','weapon','firearm','9mm','service weapon'],inv:true,look:'Your Beretta 92F service pistol. Cleaned, checked, holstered. It stays that way unless it absolutely can\'t.'},
-  bnote:{name:'bloodstained note',w:['note','bloodstained note','bloody note','blood stained note','letter','paper'],inv:true,look:'A crumpled note, stained rust-brown at one corner. Shaky handwriting: "They know about the ticket. Airport, 10:40. Don\'t trust the van. L." Somebody slid it through the vent of your locker.'},
+  bnote:{name:'bloodstained note',w:['note','bloodstained note','bloody note','blood stained note','letter'],inv:true,look:'A crumpled note, stained rust-brown at one corner. Shaky handwriting: "They know about the ticket. Airport, 10:40. Don\'t trust the van. L." Somebody slid it through the vent of your locker.'},
   spray:{name:'pepper spray',w:['pepper spray','spray','mace','oc spray','canister'],inv:true,look:'A canister of OC pepper spray. Point the arrow away from your face. They make you learn that one the hard way at the academy.'},
   phone:{name:'cellphone',w:['cellphone','cell phone','phone','mobile','mobile phone','brick phone'],inv:true,look:'Your cellphone, roughly the size and weight of a brick. One bar of battery, two bars of signal on a good day.'},
   briefcase:{name:'briefcase',w:['briefcase','satchel','my briefcase'],inv:true,look:'Your battered leather briefcase. Academy refresher binder, a spare notebook and a sandwich of uncertain age.'},
@@ -290,8 +291,25 @@ Object.assign(OBJ,{
   co_plane:{scene:'aconc',name:'plane',w:['plane','airplane','jet','window','windows','runway','apron','gate'],at:null,look:'Through the big windows, a jet waits at the gate with its engines cold.'},
   co_seats:{scene:'aconc',name:'seats',w:['seats','seat','chairs','chair','bench','benches'],at:null,look:'Rows of black vinyl seats by the window, every one of them empty.'},
 });
-const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}},apark:{from:{across:[260,1600,'right'],honda:[600,1630,'left'],cruiser07:[600,1630,'left']}},across:{from:{apark:[470,1590,'up'],aconc:[470,895,'down']}},aconc:{from:{across:[470,1600,'up']}}};
-const invKey={cuffs:'handcuffs',beretta:'beretta',bnote:'bloodstained note',spray:'pepper spray',phone:'cellphone',briefcase:'briefcase',ammo:'ammunition',ccard:'credit card',medkit:'medkit',flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
+Object.assign(OBJ,{
+  y_gate:{scene:'yard',name:'gate',w:['gate','padlock','lock','chain','fence','chain link','chain-link'],at:[200,1160],look:''},
+  y_green:{scene:'yard',name:'green sedan',w:['green car','green sedan','sedan','car','olds','cutlass','bumper','trunk lid'],at:[760,975],look:''},
+  y_blood:{scene:'yard',name:'blood',w:['blood','pool','puddle','stain','blood pool','bloodstain','drips'],at:[800,970],look:''},
+  y_glass:{scene:'yard',name:'taillight',w:['glass','taillight','tail light','shards','red glass','broken glass','broken taillight'],at:[650,965],look:''},
+  y_keys:{scene:'yard',name:'keys on the ground',w:['keyring','key ring','fob','dropped keys','keys on ground','keys on the ground','leather fob'],at:[380,1440],look:''},
+  y_papers:{scene:'yard',name:'papers',w:['papers','paper','manifest','torn papers','documents','shipping manifest','receipt'],at:[600,1330],look:''},
+  y_pallet:{scene:'yard',name:'pallets',w:['pallet','pallets','crate','crates','wood'],at:[640,1150],look:''},
+  y_blue:{scene:'yard',name:'blue sedan',w:['blue car','blue sedan','other car','hood'],at:[500,975],look:''},
+  y_cruiser:{scene:'yard',name:'cruiser',w:['cruiser','unit 07','07','police car','my car','patrol car','squad car','your car','my cruiser'],at:[330,985],look:'Unit 07, parked inside the gate, light bar dark. Your radio is in there, and so is the shoulder mic you\'re wearing.'},
+  y_ware:{scene:'yard',name:'warehouse',w:['warehouse','roll up door','roll-up door','rolling door','door','side door','building','garage door','shed'],at:[880,975],look:'A corrugated steel warehouse streaked with rust. The roll-up door is down and padlocked from inside. The side door has a deadbolt and a fresh scuff at knee height, like somebody kicked it shut.'},
+  y_crane:{scene:'yard',name:'crane',w:['crane','gantry','gantry crane','containers','container','stacks','dock','pier','sky','shooting star'],at:null,look:'A gantry crane holds a red container in the air, frozen mid-lift. Stacks of containers wait for the 11 PM sailing. A shooting star scratches across the sky. Nobody here makes a wish.'},
+  y_body:{scene:'yard',name:'body',w:['body','corpse','dead man','victim','man','dead body','trunk'],at:[760,975],look:''},
+  ykr:{name:'key ring',w:['key ring','keyring','fob','leather fob','lucchese keys'],inv:true,look:'A GM key ring on a leather fob stamped LUCKY\'S PAWN. Bagged and tagged.'},
+  ymanifest:{name:'manifest',w:['manifest','shipping manifest','torn manifest','papers'],inv:true,look:'A torn shipping manifest: CONTAINER HFLU 40127, PIER 7, SAILS 23:00. CONSIGNEE: V. KRAUS. CONTENTS: "AUTO PARTS, 1 VEHICLE (CHEV.)". Kraus drives a brown Nova.'},
+  ygloves:{name:'latex gloves',w:['gloves','latex gloves','glove'],inv:true,look:'Thin latex gloves. They smell like a dentist\'s office.'},
+});
+const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}},apark:{from:{across:[260,1600,'right'],honda:[600,1630,'left'],cruiser07:[600,1630,'left']}},across:{from:{apark:[470,1590,'up'],aconc:[470,895,'down']}},aconc:{from:{across:[470,1600,'up']}},yard:{from:{cruiser07:[330,990,'down']}}};
+const invKey={ykr:'key ring',ymanifest:'manifest',ygloves:'latex gloves',cuffs:'handcuffs',beretta:'beretta',bnote:'bloodstained note',spray:'pepper spray',phone:'cellphone',briefcase:'briefcase',ammo:'ammunition',ccard:'credit card',medkit:'medkit',flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
 
 function findObj(str){
   if(!str)return null;
@@ -422,6 +440,22 @@ function parse(raw){
     if(scene==='cruiser07'&&/^(use computer|use mdt|use terminal|computer|mdt|check computer|look at map)$/.test(s))return computerMenu();
     if(scene==='honda'&&/^(use radio|use stereo|play cassette|play music|turn on radio|play tape|music)$/.test(s))return say('You push the cassette in. Bob Seger, again. You let him sing. Type START CAR or DRIVE TO somewhere to get moving.');
   }
+  if(scene==='yard'){
+    if(/\b(cruiser|unit 07|07|patrol car|squad car)\b/.test(s)&&/^(search|open|look in|check|open trunk of)/.test(s))return walkTo('y_cruiser',()=>{S.inCarGloves=true;say('You pop Unit 07\'s trunk: flares, a traffic vest, crime scene tape and a box of latex gloves. You grab a pair.');});
+    if(/gloves|^use medkit$|^open medkit$/.test(s))return gloves();
+    if(/trunk/.test(s)&&/^(open|unlock|pop|use|search|look in|check|try|lift)/.test(s))return openTrunk();
+    if(/^(look at|examine|look in|check) trunk$/.test(s))return S.trunkOpen?lookBody():doLook('green car','y_green');
+    if(/^(take|get|pick up|grab|bag|collect) (keys|key|key ring|keyring|fob|dropped keys|keys on ground)$/.test(s))return takeKeys();
+    if(/^(look at|examine|check) (keys|key)$/.test(s))return doLook('keyring','y_keys');
+    if(/^(search|look under|look behind|move|check|look in|lift|look beneath) (pallet|pallets|under pallet|behind pallet)/.test(s)||/^look under pallets?$/.test(s))return searchPallet();
+    if(/^(search|check) (body|victim|pockets|his pockets|wallet|jacket|corpse)$/.test(s))return searchBody();
+    if(/^(check pulse|feel pulse|check for pulse|check vitals)$/.test(s))return S.trunkOpen?say('You don\'t need to touch him to know. You check anyway, two gloved fingers at the neck. Nothing. Cold.'):say('There\'s no one here to check.');
+    if(/^(compare photo|show photo|compare|look at photo|hold up photo|compare photo to body|compare body to photo)$/.test(s)&&S.trunkOpen)return comparePhoto();
+    if(/^(call it in|radio|use radio|call dispatch|radio dispatch|call for backup|request backup|call detectives|call coroner|report|radio it in|talk to dispatch|use shoulder mic|call homicide|call crime scene|use mic)$/.test(s))return callIn();
+    if(/^(tape|tape off|tape off scene|secure scene|secure the scene|put up tape|use tape)/.test(s))return say('You string yellow tape from the gate post to a light pole. It flaps in the harbor wind. The scene is yours until the detectives arrive.');
+    if(/^(get in car|get in cruiser|leave|drive|go back to car|back to car|get in unit 07)$/.test(s))return walkTo('y_cruiser',()=>goScene('cruiser07'));
+    if(/^(look|look around|l|where am i|describe)$/.test(s))return yardLook();
+  }
   if(scene==='across'){
     if(/^(look both ways|look left and right|look right and left|look left|look right|look both|check traffic|look for cars|look at traffic|look at cars|look at road|look at street|check for cars|look out|look before crossing|watch traffic|look at crosswalk|check road|look up and down street)$/.test(s))return lookBoth();
     if(/^(press|push|hit|use|tap) (crosswalk |walk |the )?button$/.test(s)||/^(press|push) (walk|crosswalk)$/.test(s))return pressButton();
@@ -466,6 +500,17 @@ function noSuch(rest){
 
 function doLook(rest,k){
   if(!rest)return parse('look');
+  if(scene==='yard'&&k&&k.startsWith('y_')){
+    if(k==='y_gate')return needNear('y_gate',()=>{mark('padlock');yardAward('gate');say('The padlock still hangs on the chain, but the shackle has been cut clean through. Bolt cutters. Whoever came in here didn\'t have a key.\nYou set evidence marker '+(S.marks.indexOf('padlock')+1)+' by the gate.')});
+    if(k==='y_green')return needNear('y_green',()=>{yardAward('greencar');say('A green early-80s sedan, nose to the warehouse. Blood is smeared across the trunk lid and has run down over the bumper. The right taillight is smashed. The trunk is shut and locked.'+(S.trunkOpen?' The lid is up now.':''))});
+    if(k==='y_blood')return needNear('y_blood',()=>{mark('blood');yardAward('blood');S.crouched=true;say('You crouch by the pool under the bumper without stepping in it. Still tacky at the edges: hours old, not days. The drip trail starts at the trunk seam.\nMarker '+(S.marks.indexOf('blood')+1)+'.')});
+    if(k==='y_glass')return needNear('y_glass',()=>{mark('glass');yardAward('glass');S.crouched=true;say('Red taillight shards on the asphalt, spread in a fan away from the car. Something hit it from behind and low. Like a man falling against it.\nMarker '+(S.marks.indexOf('glass')+1)+'.')});
+    if(k==='y_keys')return needNear('y_keys',()=>say('A GM key ring on a leather fob, lying in the open like it was dropped mid-run.'+(has('key ring')?'':' TAKE KEYS (with gloves on).')));
+    if(k==='y_papers')return readPapers(false);
+    if(k==='y_pallet')return needNear('y_pallet',()=>say('A stack of shipping pallets. There\'s a gap underneath where something could be shoved out of sight.'));
+    if(k==='y_blue')return needNear('y_blue',()=>{yardAward('bluecar');say('A blue sedan, nobody inside. You lay the back of your hand on the hood: warm. It got here not long before you did. So whoever drove it is still in the yard, or left on foot.\nIt looks a lot like Rachel Marsh\'s car. A lot of cars do.')});
+    if(k==='y_body')return lookBody();
+  }
   if(/tire|wheel|tyre/.test(rest)){
     if(/sedan|my|your|blue/.test(rest))return needNear('sedan',()=>say('The sedan\'s tires are bald enough to see your reflection in, but they\'re holding air.'));
     return needNear('cruiser',()=>{S.crouched=true;say('You crouch and check each of the cruiser\'s tires. The right rear is soft, maybe 15 PSI low. Better report that before you take it out.');award('tire',2);S.lowTire=true});
@@ -488,6 +533,10 @@ function doLook(rest,k){
 }
 function doTake(rest,k){
   if(!rest)return say('Take what?');
+  if(k==='y_keys')return takeKeys();
+  if(k==='y_papers')return readPapers(true);
+  if(k==='y_glass'||k==='y_blood')return say('Leave it for the crime scene unit. You marked it; that\'s your job.');
+  if(k==='y_body')return say('Absolutely not. Nobody moves him until the coroner gets here.');
   if(k==='wallet'&&!has('wallet'))return say('You don\'t see a wallet out in the open. Maybe something is hidden somewhere.');
   if(k&&OBJ[k].inv&&has(invKey[k]))return say('You already have that.');
   if(k==='woman')return say('She\'s a citizen, not a suspect. Try talking to her.');
@@ -650,6 +699,7 @@ function radio(){
   lines.forEach(l=>say(l,'Radio'));
 }
 function doGo(rest,k){
+  if(k==='y_cruiser')return walkTo('y_cruiser',()=>goScene('cruiser07'));
   if(k==='ap_car')return walkTo('ap_car',()=>goScene(S.lastCar));
   if(scene==='across'&&/^(across|across street|over)$/.test(rest))return crossStreet();
   if(/^(in|inside)$/.test(rest)&&scene==='across')return exitVia('ac_doors');
@@ -676,6 +726,9 @@ function doGo(rest,k){
   walkTo(k);
 }
 function doOpen(rest,k){
+  if(k==='y_ware')return needNear('y_ware',()=>say('Locked. The roll-up door from inside, the side door with a deadbolt.'));
+  if(k==='y_green'||k==='y_body')return openTrunk();
+  if(k==='y_cruiser')return walkTo('y_cruiser',()=>goScene('cruiser07'));
   if(k==='briefcase'&&has('briefcase'))return doLook(rest,k);
   if(k==='bnote'&&has('bloodstained note'))return doLook(rest,k);
   if(k==='lockers')return needNear('lockers',lockerRoom);
@@ -692,6 +745,8 @@ function doOpen(rest,k){
   noSuch(rest);
 }
 function doEnter(rest,k){
+  if(k==='y_cruiser')return walkTo('y_cruiser',()=>goScene('cruiser07'));
+  if(k==='y_ware')return needNear('y_ware',()=>say('Both doors are locked tight. Not your call to kick them in. That\'s what warrants are for.'));
   if(k==='ap_car')return walkTo('ap_car',()=>goScene(S.lastCar));
   if(scene==='across'&&!rest)return exitVia('ac_doors');
   if(scene==='apark'&&!rest)return exitVia('ap_cross');
@@ -812,6 +867,7 @@ function vocab(){
   if(scene==='cruiser07'){base.push('use radio','use computer','look at clipboard','get out','park car',...dn);return [...new Set(base)]}
   if(scene==='honda'){base.push('start car','play cassette','get out','park car',...dn);return [...new Set(base)]}
   if(scene==='staff'){base.push('get in unit 07','get in my honda','lock my honda','go back inside','go to front lot','look at sign');objs();return [...new Set(base)]}
+  if(scene==='yard'){base.push('put on gloves','search cruiser','look at gate','look at green sedan','look at blood','look at taillight','take keys','read papers','take papers','search pallet','look at blue sedan','open trunk','look at body','search body','compare photo','call it in','tape off scene','get in cruiser');objs();return [...new Set(base)]}
   if(scene==='apark'){base.push('go to crosswalk','go back to car','look at plane','look at tower','look at sign');objs();return [...new Set(base)]}
   if(scene==='across'){base.push('look both ways','press button','wait for walk signal','cross street','enter airport','go back to parking','look at signal');objs();return [...new Set(base)]}
   if(scene==='aconc'){base.push('look at suitcase','look at bag drop','look at checkpoint','look at information desk','use escalator','go outside');objs();return [...new Set(base)]}
@@ -834,7 +890,10 @@ function vocab(){
 }
 function contextual(){
   const out=[];
+  if(scene==='cruiser07'&&CARS.cruiser07.at==='yard')return ['get out','use radio','look around'];
+  if(scene==='cruiser07'&&!S.yardDone)return ['use radio','drive to shipping yard','look at clipboard','get out'];
   if(scene==='cruiser07')return [missionOn()&&!S.got.has('cedardrive')?'drive to 412 cedar ave':'use radio','use computer','look at clipboard','drive to airport','get out'];
+  if(scene==='yard'){const o=[];if(!S.got.has('y_gate'))o.push('look at gate');if(!S.got.has('y_greencar'))o.push('look at green sedan');if(!S.gloves)o.push('put on gloves');if(!has('key ring'))o.push('take keys');if(!S.got.has('y_manifest'))o.push('read papers');if(has('key ring')&&!S.trunkOpen)o.push('open trunk');if(S.trunkOpen&&!S.victimId)o.push('search body');if(S.trunkOpen&&!S.yardDone)o.push('call it in');o.push('look around');return o.slice(0,6)}
   if(scene==='apark')return ['go to crosswalk','look around','look at plane','go back to car'];
   if(scene==='across')return P.y<958?['enter airport','look both ways','cross street','look around']:TR.phase==='dont'?['look both ways','press button','wait for walk signal','look around']:['look both ways','cross street','look at signal','look around'];
   if(scene==='aconc')return [S.got.has('suitcase')?'look at checkpoint':'look at suitcase','look at information desk','use escalator','look around','go outside'];
@@ -984,6 +1043,7 @@ function draw(){
   cx.drawImage(IMG[SC[scene].bg],0,0,W,H);
   if(scene==='apark')drawPlane();
   if(scene==='across')drawCrossing();
+  if(scene==='yard')drawYard();
   const list=[{y:P.y,f:S.dead?drawDead:drawCop},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
   for(const d of list)d.f();
 }
@@ -994,6 +1054,7 @@ const CARS={
   honda:{over:'intH',full:'intHfull',name:'your Honda',at:'station'},
 };
 const DEST={
+  yard:{name:'Pier 7 Shipping Yard',w:['yard','shipping yard','pier','pier 7','docks','dock','port','shipyard','harbor','containers','crime scene','priority call','priority']},
   station:{name:'Precinct 9',w:['station','precinct','precinct 9','back to station','headquarters','hq','work','staff parking','back']},
   mission:{name:'412 Cedar Ave',w:['cedar','412','cedar ave','cedar avenue','412 cedar','412 cedar ave','mission','leon','leons','marsh','scene','call']},
   airport:{name:'Williams Airport',w:['airport','the airport','terminal','planes','airfield','williams','williams airport']},
@@ -1011,7 +1072,9 @@ const DRV={on:false,t:0,dur:7.5,pos:0,dest:null,fromStation:false};
 const inCarScene=()=>!!SC[scene].car;
 function destOptions(){
   const car=CARS[scene],o=[];
-  for(const k of ['mission','airport','bar','home','station']){
+  if(scene==='cruiser07'&&car.at!=='yard'&&!S.yardDone)o.push({label:'PRIORITY: Pier 7 Shipping Yard',fn:()=>drive('yard')});
+  for(const k of ['mission','airport','bar','home','station','yard']){
+    if(k==='yard'&&(scene!=='cruiser07'||!S.yardDone))continue;
     if(k===car.at)continue;
     if(k==='mission'&&!missionOn())continue;
     o.push({label:(k==='mission'?'Mission: ':'')+DEST[k].name,fn:()=>drive(k)});
@@ -1020,7 +1083,7 @@ function destOptions(){
 }
 function radioMenu(){
   const lines='"Nine-Adam-Seven to Dispatch."\n"Go ahead, Seven."'+(missionOn()?'\n"Your active call is 412 Cedar Ave, Leon Marsh\'s apartment."':'\n"Nothing assigned yet, Seven. Briefing first, if you ask me."');
-  choose('Radio',lines+'\nWhere are you headed?',destOptions());
+  choose('Radio',lines+(S.yardDone?'':'\n"All units: Pier 7 security reports a car leaking blood behind the warehouse. Seven, you\'re closest."')+'\nWhere are you headed?',destOptions());
 }
 function computerMenu(){
   choose('Mobile Terminal',(missionOn()?'ACTIVE CALL: MISSING PERSON\nLEON MARSH, 33. LAST SEEN 412 CEDAR AVE.\nVEHICLE OF INTEREST: BROWN \'78 NOVA, WHITE DRIVER DOOR.':'NO ACTIVE CALL.\nUNIT 07: KESSLER. SECTOR 4.')+'\nSet a route:',destOptions());
@@ -1030,6 +1093,7 @@ function hondaMenu(){
 }
 function drive(dest){
   const car=CARS[scene];if(!car)return say('You need to be in a car.');
+  if(dest==='yard'&&scene!=='cruiser07')return say('A body in a trunk is a police call. Take Unit 07, in uniform.');
   if(dest==='mission'&&!missionOn())return say('You don\'t have a mission location yet. Talk to people first.');
   if(car.at===dest)return say('You\'re already here.');
   S.parked=false;
@@ -1045,16 +1109,18 @@ function arrive(){
     station:'You pull back into staff parking and kill the engine. The station\'s back door is a few steps away.',
     airport:(cop?'Williams Airport. Two gates, one lounge, and a taxi line that hasn\'t moved since 1979. A cabbie waves at the marked unit like you\'re his ride.':'Williams Airport. You watch a jet lumber into the dusk and think about taking a vacation. You won\'t.')+'\nYou\'re idling in the drop-off lane. PARK, then GET OUT.',
     bar:cop?'The Anchor, down by the docks. The neon anchor buzzes. The second you park a marked unit out front, three men inside discover urgent business out the back door.':'The Anchor. Nobody looks twice at a guy in a denim jacket. Through the window you can see Mickey the bartender, and a flyer on the corkboard: LUCKY\'S PAWN. WE BUY ANYTHING.',
+    yard:'Pier 7. You roll through the open gate and stop beside a blue sedan. Under the crane lights, a green sedan sits in front of the warehouse with blood on its trunk.\nGET OUT to work the scene. Nobody else is here. Yet.',
     home:'22 Birch St. Your cat watches from the front window with total contempt. The porch light is on a timer, which is more than you can say for yourself.',
     mission:'412 Cedar Ave. Leon Marsh\'s building is dark except for one porch light. No brown Nova on the street.'+(S.got.has('cedar')||S.got.has('records')?'\nIn the alley you spot fresh tire tracks and a snapped-off side mirror lying in the gravel. The mirror housing is painted white, like the Nova\'s driver door.':'\nA neighbor\'s curtain twitches. Someone here knows something.')+(cop?'\nYou radio it in: "Seven, show me on scene at 412 Cedar."':'\nIn plain clothes, nobody on Cedar pays you any attention. That could be useful.'),
   };
   setTimeout(()=>{
     if(dest==='mission'&&(S.got.has('cedar')||S.got.has('records')))award('cedardrive',2);
-    say(T[dest]+(dest==='station'||dest==='airport'?'':'\nGetting out here isn\'t possible yet; this part of Harbor Falls is still being built. Drive somewhere else, or back to the station.'),DEST[dest].name);
+    say(T[dest]+(dest==='station'||dest==='airport'||dest==='yard'?'':'\nGetting out here isn\'t possible yet; this part of Harbor Falls is still being built. Drive somewhere else, or back to the station.'),DEST[dest].name);
   },900);
 }
 function getOut(){
   const car=CARS[scene];
+  if(car.at==='yard'){S.lastCar=scene;return goScene('yard')}
   if(car.at==='airport'){if(!S.parked)return say('You can\'t leave it in the drop-off lane. PARK first.');S.lastCar=scene;return goScene('apark')}
   if(car.at!=='station')return say('You stay behind the wheel. This stop isn\'t open yet. Drive back to the station to get out.');
   S.lastCar=scene;goScene('staff');
@@ -1325,7 +1391,8 @@ function parkCar(){
 }
 
 /* ---------- inventory panel ---------- */
-const ICON=['handcuffs','beretta','bloodstained note','pepper spray','cellphone','briefcase','ammunition','credit card','medkit','badge','car keys','notebook','wallet','photo','flashlight','get-well card','quarter'];
+
+const ICON=['handcuffs','beretta','bloodstained note','pepper spray','cellphone','briefcase','ammunition','credit card','medkit','badge','car keys','notebook','wallet','photo','flashlight','get-well card','quarter','key ring','manifest','latex gloves'];
 const INVK=Object.fromEntries(Object.entries(invKey).map(([k,v])=>[v,k]));
 const SLOT=[530,765,1000,1235,1470],SROW=[298,535];
 let invPage=0,invSel=null;
@@ -1346,6 +1413,82 @@ $('ipg').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]'
 $('ix').addEventListener('click',closeInv);
 $('inv').addEventListener('click',e=>{if(e.target.id==='inv')closeInv()});
 document.addEventListener('keydown',e=>{if(!$('inv').hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();closeInv()}},true);
+/* ---------- Mission: Pier 7 shipping yard, body in a trunk ---------- */
+SPR.yard=px(mk(56,40),g=>{
+  g.fillStyle='#2c3440';g.fillRect(6,4,3,36);g.fillRect(40,4,3,36);g.fillRect(4,3,44,3);g.fillRect(20,6,1,10);
+  g.fillStyle='#ffb347';g.fillRect(6,2,2,1);g.fillRect(41,2,2,1);
+  g.fillStyle='#9c4a34';g.fillRect(16,16,10,5);
+  g.fillStyle='#3f6b62';g.fillRect(12,28,22,12);g.fillStyle='#9c4a34';g.fillRect(26,22,22,18);
+  g.fillStyle='rgba(0,0,0,.25)';for(let x=13;x<34;x+=3)g.fillRect(x,29,1,10);for(let x=27;x<48;x+=3)g.fillRect(x,23,1,16);
+});
+const EVID={padlock:[175,1268],blood:[812,912],glass:[642,912],keys:[420,1430],manifest:[540,1300],cutters:[700,1282]};
+const YARDPTS={gate:1,greencar:1,blood:1,glass:1,keys:2,manifest:2,gloves:1,trunk:3,victim:2,notleon:1,bluecar:1,cutters:1,callin:2};
+const yardAward=(id)=>award('y_'+id,YARDPTS[id]);
+function mark(id){if(!S.marks)S.marks=[];if(!S.marks.includes(id))S.marks.push(id)}
+function drawYard(){
+  if(has('key ring'))cx.drawImage(IMG.ypatch,175,1300); // keys bagged: patch the asphalt
+  if(S.trunkOpen){ // raised trunk lid
+    cx.fillStyle='#1a1712';cx.beginPath();cx.moveTo(650,742);cx.lineTo(900,748);cx.lineTo(905,770);cx.lineTo(648,764);cx.fill();
+    {const gr=cx.createLinearGradient(0,650,0,746);gr.addColorStop(0,'#5d604a');gr.addColorStop(1,'#8b8f6c');cx.fillStyle=gr;}cx.beginPath();cx.moveTo(652,744);cx.lineTo(898,750);cx.lineTo(872,662);cx.lineTo(684,658);cx.closePath();cx.fill();
+    cx.strokeStyle='#2b2c20';cx.lineWidth=5;cx.stroke();
+    cx.fillStyle='#4a4d38';cx.fillRect(700,676,150,8);cx.fillStyle='#7a1f1a';cx.fillRect(758,716,38,8);cx.fillRect(770,724,8,16);
+  }
+  (S.marks||[]).forEach((id,i)=>{const [x,y]=EVID[id];
+    cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(x-20,y-3,44,6);
+    cx.fillStyle='#f2c230';cx.beginPath();cx.moveTo(x-20,y);cx.lineTo(x+20,y);cx.lineTo(x+6,y-42);cx.lineTo(x-6,y-42);cx.closePath();cx.fill();
+    cx.strokeStyle='#2a2414';cx.lineWidth=3;cx.stroke();
+    cx.fillStyle='#1b1a2e';cx.font='700 24px "Pixelify Sans",monospace';cx.textAlign='center';cx.fillText(String(i+1),x,y-9);cx.textAlign='left';
+  });
+}
+function gloves(){
+  if(S.gloves)return say('You\'re already wearing gloves.');
+  if(has('medkit')||S.inCarGloves){S.gloves=true;if(!has('latex gloves'))S.inv.push('latex gloves');yardAward('gloves');return say('You pull a pair of latex gloves from '+(has('medkit')?'your medkit':'the box in the cruiser')+' and snap them on. Now you can touch things without wrecking the evidence.')}
+  say('You don\'t have any gloves. Your medkit with gloves is in your locker at the station. Unit 07 might have a box: SEARCH CRUISER.');
+}
+function openTrunk(){
+  if(S.trunkOpen)return say('The trunk is open. You can LOOK AT BODY, SEARCH BODY, or CALL IT IN.');
+  return needNear('y_green',()=>{
+    if(!S.gloves)return say('Your bare hand is an inch from the trunk latch when the academy voice kicks in: GLOVES. Your prints on that lid would be a gift to a defense attorney.\n(PUT ON GLOVES first.)');
+    if(!has('key ring'))return say('The trunk is locked. The keys to this car can\'t be far. Somebody left in a hurry.');
+    S.trunkOpen=true;yardAward('trunk');
+    say('You try the keys from the asphalt. The third one turns. The latch clunks and the lid rises on its own.\nInside, curled on a moving blanket, is a man in a brown work jacket. He\'s been dead for a few hours. Blunt-force wound at the back of his head.','Trunk');
+    say('You keep your hands to yourself and your breathing slow. You can LOOK AT BODY, SEARCH BODY'+(has('photo')?', COMPARE PHOTO':'')+', or CALL IT IN.');
+  });
+}
+function lookBody(){
+  if(!S.trunkOpen)return say('You don\'t see a body. But the blood on that trunk says there\'s one close by.');
+  say('Male, mid-fifties, heavy-set, gray stubble. Brown work jacket, one shoe missing. A pinky ring with a fake ruby. The wound is at the back of his skull: somebody came up behind him.'+(S.got.has('y_notleon')||!has('photo')?'':' You think of the photo in your pocket.'),'Body');
+}
+function searchBody(){
+  if(!S.trunkOpen)return say('There\'s no body to search. Yet.');
+  if(!S.gloves)return say('Not without gloves.');
+  yardAward('victim');S.victimId=true;
+  say('Careful not to move him, you slide two gloved fingers into the jacket pocket. A wallet. The license reads SALVATORE "LUCKY" LUCCHESE. A business card behind it: LUCKY\'S PAWN, WE BUY ANYTHING.\nLeon Marsh\'s wallet held a pawn ticket. From the same shop, you\'d bet.','Victim');
+}
+function comparePhoto(){
+  if(!S.trunkOpen)return say('Compare it to what?');
+  if(!has('photo'))return say('You don\'t have a photo to compare.');
+  yardAward('notleon');
+  say('You hold Rachel\'s snapshot next to the face in the trunk. Thin Leon, grinning in a Gulls cap... and this heavy, gray, older man.\nIt isn\'t Leon. Relief comes first. Dread comes right behind it: then where is Leon?','Not Leon');
+}
+function callIn(){
+  if(!S.trunkOpen)return say('"Seven, Dispatch. What have you got?"\nYou don\'t know yet. Look around and work the scene before you call it.','Radio');
+  if(S.yardDone)return say('"Seven, detectives are on the way. Hold the scene."','Radio');
+  S.yardDone=true;yardAward('callin');
+  say('You key your shoulder mic.\n"Nine-Adam-Seven, Dispatch. Pier 7 yard: I have a deceased male in the trunk of a green sedan. Signs of homicide. Request detectives, the coroner and crime scene. I\'ll hold the scene."\n"Copy, Seven. Detectives rolling. Good work."','Radio');
+  const found=['gate','greencar','blood','glass','keys','manifest','cutters','bluecar','victim','notleon'].filter(i=>S.got.has('y_'+i)).length;
+  const miss=[];if(!S.got.has('y_gate'))miss.push('the cut padlock on the gate');if(!S.got.has('y_cutters'))miss.push('what was behind the pallet');if(!S.got.has('y_manifest'))miss.push('the torn papers by the pallet');if(!S.got.has('y_bluecar'))miss.push('the blue sedan');if(!S.got.has('y_glass'))miss.push('the broken taillight');if(!S.got.has('y_blood'))miss.push('the blood on the ground');if(!S.got.has('y_victim'))miss.push('the victim\'s pockets');if(has('photo')&&!S.got.has('y_notleon'))miss.push('comparing the body to Leon\'s photo');
+  say('Twenty minutes later, Detective Ruiz ducks under your tape and looks at the yellow markers. "You did this by the book, rookie?" '+(found>=7?'She nods slowly. "Nice work."':'"Not bad. Not complete, either."')+'\n'+(miss.length?'You missed: '+miss.join(', ')+'.':'You didn\'t miss a thing.')+'\nThe container on that manifest sails at 11 PM. Kraus\'s name is on it, and so is a brown Nova that isn\'t here.','Scene Secured');
+}
+function yardLook(){
+  return say('Pier 7 shipping yard, after hours. A rusted gate hangs open on the left with a padlock dangling from the chain. Your unit is parked inside the fence, next to a blue sedan. Under a gantry crane, stacked containers. A corrugated warehouse has a roll-up door and a side door, both shut.\nA green sedan sits in front of the warehouse. Its trunk lid is streaked with blood, its taillight is smashed, and there\'s a dark pool under the bumper.\nCloser to you: a set of keys on the asphalt, and torn papers by a stack of pallets.'+(S.trunkOpen?'\nThe green sedan\'s trunk is open.':''),'Pier 7 Shipping Yard');
+}
+
+function takeKeys(){return needNear('y_keys',()=>{if(has('key ring'))return say('You already bagged them.');if(!S.gloves)return say('Not with bare hands. Those keys could have prints on them. PUT ON GLOVES first.');S.inv.push('key ring');mark('keys');yardAward('keys');say('You set marker '+(S.marks.indexOf('keys')+1)+', then pick up the keys with two gloved fingers. GM keys on a leather fob stamped LUCKY\'S PAWN. You drop them in an evidence bag.')})}
+function readPapers(take){return needNear('y_papers',()=>{S.crouched=true;mark('manifest');yardAward('manifest');
+  if(take&&!has('manifest')){if(!S.gloves)return say('You read it where it lies: a torn shipping manifest. You\'d bag it, but not with bare hands. PUT ON GLOVES.');S.inv.push('manifest');}
+  say('A torn shipping manifest, half under the pallets. CONTAINER HFLU 40127, PIER 7, SAILS 23:00. CONSIGNEE: V. KRAUS. CONTENTS: "AUTO PARTS, 1 VEHICLE (CHEV.)".\nVincent Kraus. The brown Nova is a Chevy. Somebody is shipping it out tonight.'+(take&&has('manifest')?'\nYou bag the manifest.':'\nMarker '+(S.marks.indexOf('manifest')+1)+'.'))})}
+function searchPallet(){return needNear('y_pallet',()=>{S.crouched=true;if(S.got.has('y_cutters'))return say('Just the bolt cutters you already marked.');mark('cutters');yardAward('cutters');say('You crouch and look under the pallets. Shoved deep in the gap: a pair of red-handled bolt cutters. That\'s how the padlock came off.\nYou leave them for the lab and set marker '+(S.marks.indexOf('cutters')+1)+'.')})}
 function boot(){
   requestAnimationFrame(step);
 }
