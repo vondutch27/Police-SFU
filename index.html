@@ -96,7 +96,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </head>
 <body>
 <div id="game">
-  <div id="top"><b id="score">Score: 0 of 37</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
+  <div id="top"><b id="score">Score: 0 of 42</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
   <div id="stage"><canvas id="cv" width="941" height="1672"></canvas><div id="pts"></div><div id="fade"></div><div id="banner" aria-live="polite"></div>
     <div id="dlg" role="dialog" aria-live="polite" aria-labelledby="dh"><div class="frame st"><div class="panel st"><h2 id="dh"></h2><div id="db"></div><div id="opts" hidden></div><div class="btns"><button class="btn pri st" id="bPri" type="button">OK</button><button class="btn sec st" id="bSec" type="button">Skip</button></div></div></div></div>
   </div>
@@ -125,7 +125,7 @@ const fine=matchMedia('(pointer:fine)').matches;
 
 /* ---------- assets ---------- */
 const IMG={};
-const files={staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
+const files={apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
 let loaded=0;const total=Object.keys(files).length;
 for(const k in files){const i=new Image();i.onload=()=>{if(++loaded===total)boot()};i.src=files[k];IMG[k]=i}
 // walk atlases: cell size, content height, foot offset from cell bottom, row per direction
@@ -135,7 +135,7 @@ const PRU={cw:133,ch:210,body:198,foot:6,rows:{down:0,left:1,right:2,up:3,downle
 const GIRL={cw:128,ch:205,body:193,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
 
 /* ---------- state ---------- */
-const S={score:0,max:37,civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
+const S={score:0,max:42,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
 const P={x:470,y:1470,dir:'up',moving:false,dist:0,path:[],onArrive:null};
 const R={x:420,y:1300,dir:'right',moving:false,dist:0,path:[],wait:2,hold:false,speed:110,stride:15,img:'girl',meta:GIRL,size:0.9,
   pts:[[250,1300],[380,1250],[520,1265],[470,1370],[320,1370],[560,1330]]};   // Rachel Marsh
@@ -161,6 +161,9 @@ const SC={
     walk:(x,y)=>{if(y<1105||y>1650||x<20||x>920)return false;if(y>1385&&(x<150||x>785))return false;return true}},
   cruiser07:{bg:'intCfull',car:1,label:()=>DRV.on?'Driving':CARS.cruiser07.at==='station'?'Unit 07':DEST[CARS.cruiser07.at].name,scale:()=>.5,via:[],walk:()=>false},
   honda:{bg:'intHfull',car:1,label:()=>DRV.on?'Driving':CARS.honda.at==='station'?'Your Honda':DEST[CARS.honda.at].name,scale:()=>.5,via:[],walk:()=>false},
+  apark:{bg:'apark',label:()=>'Williams Airport',scale:y=>0.42+(y-1560)/105*0.05,via:[],walk:(x,y)=>y>=1560&&y<=1665&&x>=30&&x<=610},
+  across:{bg:'across',label:()=>P.y<958?'Terminal Curb':P.y<1430?'Crosswalk':'Crosswalk',scale:y=>0.49+(y-880)/680*0.37,via:[],walk:(x,y)=>y>=870&&y<=1650&&x>=40&&x<=900},
+  aconc:{bg:'aconc',label:()=>'Concourse',scale:y=>0.41+(y-1050)/600*0.41,via:[[560,1250]],walk:(x,y)=>{if(y<1050||y>1650||x<60||x>880)return false;if(x>590&&y<1170)return false;return true}},
   hall:{bg:'hall',label:()=>'Main Hallway',scale:y=>0.43+(y-920)/730*0.37,via:[[440,1010],[420,1460],[300,1230],[520,935],[720,930]],
     walk:(x,y)=>{if(y<925||y>1650||x<25||x>915)return false;return !inPoly(x,y,STAIRS)&&!inPoly(x+16,y,STAIRS)&&!inPoly(x,y-12,STAIRS)}},
 };
@@ -239,7 +242,32 @@ Object.assign(OBJ,{
   h_mirror:{scene:'honda',name:'mirror',w:['mirror','rear view','rear view mirror','rearview mirror','rearview'],at:null,look:'In the rear-view mirror, whatever you just left behind.'},
   h_view:{scene:'honda',name:'windshield',w:['windshield','window','road','street','outside','view','gate'],at:null,look:'Through the windshield, Harbor Falls at dusk.'},
 });
-const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}}};
+Object.assign(OBJ,{
+  ap_cross:{scene:'apark',name:'crosswalk',w:['crosswalk','cross walk','crossing','zebra','street','road','terminal','airport','building','doors','entrance','sidewalk','other side'],at:[240,1615],exit:'across',look:'A zebra crosswalk leads across the access road to the terminal.'},
+  ap_car:{scene:'apark',name:'car',w:['car','my car','honda','my honda','unit 07','07','cruiser','vehicle','parking','parking lot','lot b','lot'],at:[600,1630],look:'Short-term Lot B is just off to the right. Your car is waiting where you left it.'},
+  ap_sign:{scene:'apark',name:'sign',w:['sign','williams airport','williams','name'],at:null,look:'WILLIAMS AIRPORT, in big navy letters over the entrance. Somebody spent real money on that sign and nothing else.'},
+  ap_tower:{scene:'apark',name:'tower',w:['tower','control tower','atc','antenna','beacon'],at:null,look:'A brick control tower with a glass cab. The red beacon on top blinks for nobody in particular.'},
+  ap_plane:{scene:'apark',name:'plane',w:['plane','airplane','jet','airliner','aircraft','tail'],at:null,look:'A navy-and-gold jet sits on the apron, waiting on its gate crew. Another one just climbed out overhead.'},
+  ap_bollards:{scene:'apark',name:'bollards',w:['bollards','bollard','posts','pillars'],at:null,look:'Striped bollards along the curb, so nobody drives into the lobby. Again.'},
+  ap_hills:{scene:'apark',name:'hills',w:['hills','mountains','sky','clouds','sunset'],at:null,look:'Blue hills past the runway and a sky going peach at the edges.'},
+  ap_flowers:{scene:'apark',name:'flowers',w:['flowers','planter','bushes','shrubs','plants'],at:null,look:'Pink flowers in a curb planter. The airport\'s one concession to beauty.'},
+  ac_doors:{scene:'across',name:'terminal doors',w:['doors','door','terminal','airport','entrance','building','inside','terminal doors','concourse','lobby'],at:[470,885],exit:'aconc',look:'Glass double doors into the terminal, gold handles, fluorescent light spilling out.'},
+  ac_back:{scene:'across',name:'parking lot',w:['parking','parking lot','car','my car','lot','lot b','back','honda','unit 07','cruiser','curb','near curb'],at:[470,1590],exit:'apark',look:'Back across the road: short-term parking, where you left your car.'},
+  ac_signal:{scene:'across',name:'walk signal',w:['signal','signals','walk signal','light','lights','sign','walking man','hand','pedestrian signal','crosswalk signal'],at:null,look:''},
+  ac_button:{scene:'across',name:'button',w:['button','crosswalk button','walk button','push button'],at:null,look:'A chrome push button on the signal pole: PUSH BUTTON FOR WALK SIGNAL.'},
+  ac_road:{scene:'across',name:'road',w:['road','street','traffic','cars','car','lane','lanes','crosswalk','cross walk','stripes'],at:null,look:''},
+  ac_studs:{scene:'across',name:'road lights',w:['studs','road lights','in-road lights','amber lights','lights in road'],at:null,look:'Amber lights set into the asphalt along the crosswalk. They pulse when the walk signal is on, for drivers who might be paying attention.'},
+  ac_tower:{scene:'across',name:'tower',w:['tower','control tower'],at:null,look:'The control tower looms over the terminal roof.'},
+  co_out:{scene:'aconc',name:'exit',w:['exit','out','outside','doors','door','street','crosswalk','parking','car','back'],at:[470,1620],exit:'across',look:'The glass doors back out to the curb and the crosswalk.'},
+  co_bag:{scene:'aconc',name:'bag drop',w:['bag drop','bag','bags','baggage','counter','counters','check in','check-in','belt','luggage'],at:[230,1110],look:'BAG DROP. Three kiosks and a conveyor belt that hasn\'t moved in an hour. One suitcase sits on the belt, unclaimed.'},
+  co_suit:{scene:'aconc',name:'suitcase',w:['suitcase','case','luggage tag','tag','unclaimed suitcase','unclaimed bag'],at:[230,1110],look:''},
+  co_tsa:{scene:'aconc',name:'checkpoint',w:['tsa','checkpoint','security','metal detector','x-ray','xray','scanner','tsa checkpoint','screening'],at:[400,1080],look:'The security checkpoint: a metal detector, an X-ray belt, rope lines. Nobody\'s on duty. Not a reassuring look for an airport.'},
+  co_info:{scene:'aconc',name:'information desk',w:['information','info','information desk','info desk','desk','help desk'],at:[540,1090],look:'The INFORMATION desk. A little plant, a dark monitor, and a sign: BACK IN 15 MINUTES.'},
+  co_esc:{scene:'aconc',name:'escalator',w:['escalator','car rental','rental','rentals','downstairs','down','stairs'],at:[600,1240],look:'An escalator down to CAR RENTAL. It squeaks on every step, like it\'s counting.'},
+  co_plane:{scene:'aconc',name:'plane',w:['plane','airplane','jet','window','windows','runway','apron','gate'],at:null,look:'Through the big windows, a jet waits at the gate with its engines cold.'},
+  co_seats:{scene:'aconc',name:'seats',w:['seats','seat','chairs','chair','bench','benches'],at:null,look:'Rows of black vinyl seats by the window, every one of them empty.'},
+});
+const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}},apark:{from:{across:[260,1600,'right'],honda:[600,1630,'left'],cruiser07:[600,1630,'left']}},across:{from:{apark:[470,1590,'up'],aconc:[470,895,'down']}},aconc:{from:{across:[470,1600,'up']}}};
 const invKey={flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
 
 function findObj(str){
@@ -336,6 +364,8 @@ function goScene(to){
   setTimeout(()=>{
     const from=scene;scene=to;NPC=to==='lot'?{woman:R,pruitt:Q}:{};
     const e=(ENTRY[to].from[from])||[470,1600,'up'];P.x=e[0];P.y=e[1];P.dir=e[2];P.moving=false;S.crouched=false;S.inCar=SC[to].car?to:false;
+    if(to==='apark'&&SC[from]&&SC[from].car)setTimeout(flyover,500);
+    if(to==='across')resetCrossing();
     f.classList.remove('on');
     if(!S.seen)S.seen=new Set();
     if(!S.seen.has(to)){S.seen.add(to);setTimeout(()=>parse('look'),450)}
@@ -357,9 +387,11 @@ function parse(raw){
   if(!s)return;
   if(S.over){if(/^(restart|yes|y|again|new game)/.test(s))location.reload();else say('The game is over. Type RESTART to try again.');return}
   s=s.replace(STOP,' ').replace(/\s+/g,' ').trim();
+  if(S.dead)return;
   if(DRV.on)return say('Eyes on the road, Officer. You\'ll be there in a moment.');
   if(inCarScene()){
-    if(/^(get out|exit|leave|exit car|leave car|step out|climb out|out|get out of car|park)$/.test(s))return getOut();
+    if(/^(park|park car|park the car|park here|find parking|find a spot|pull in|pull over)$/.test(s))return parkCar();
+    if(/^(get out|exit|leave|exit car|leave car|step out|climb out|out|get out of car)$/.test(s))return getOut();
     const dm=s.match(/^(drive|go|head|take me|cruise|roll)\s*(to|over to|back to|toward|towards)?\s*(.*)$/);
     if(dm){const dk=destOf(dm[3]||'');if(dk)return drive(dk);if(!dm[3])return scene==='cruiser07'?radioMenu():hondaMenu();if(/home/.test(dm[3]))return drive('home')}
     if(/^(start|start car|start engine|start the car|turn key|turn the key|ignition|drive)$/.test(s))return scene==='cruiser07'?radioMenu():hondaMenu();
@@ -367,6 +399,15 @@ function parse(raw){
     if(scene==='cruiser07'&&/^(use computer|use mdt|use terminal|computer|mdt|check computer|look at map)$/.test(s))return computerMenu();
     if(scene==='honda'&&/^(use radio|use stereo|play cassette|play music|turn on radio|play tape|music)$/.test(s))return say('You push the cassette in. Bob Seger, again. You let him sing. Type START CAR or DRIVE TO somewhere to get moving.');
   }
+  if(scene==='across'){
+    if(/^(look both ways|look left and right|look right and left|look left|look right|look both|check traffic|look for cars|look at traffic|look at cars|look at road|look at street|check for cars|look out|look before crossing|watch traffic|look at crosswalk|check road|look up and down street)$/.test(s))return lookBoth();
+    if(/^(press|push|hit|use|tap) (crosswalk |walk |the )?button$/.test(s)||/^(press|push) (walk|crosswalk)$/.test(s))return pressButton();
+    if(/^(wait|z|wait for walk signal|wait for signal|wait for light|wait for green|wait for walking man|wait here)$/.test(s))return waitSignal();
+    if(/^(cross|cross street|cross road|walk across|go across|cross crosswalk|use crosswalk|walk across street|cross over|go up|go forward|walk forward|go north)$/.test(s))return crossStreet();
+    if(/^(look at signal|look at walk signal|look at light|look at sign|look at signals)$/.test(s))return say(TR.phase==='walk'?'The signal shows the walking man. Cross now, but look first.':TR.phase==='flash'?'The orange hand is flashing: finish crossing, don\'t start.':'A steady orange hand: DON\'T WALK. There\'s a button on the pole.');
+  }
+  if(/^(look both ways|look left|look right|look left and right|check traffic)$/.test(s))return say(scene==='apark'?'The crosswalk is to your left. Go there first.':'There\'s no traffic here.');
+  if(scene==='apark'&&/^(get in car|go to car|back to car|go back to car|get in my car|get in honda|get in my honda|get in unit 07|get in cruiser|drive|leave|go to parking|enter car|return to car|drive .*|start car)$/.test(s))return walkTo('ap_car',()=>goScene(S.lastCar));
   if(/^(drive|drive to|take car to|take cruiser to)\b/.test(s))return say(scene==='staff'?'Get in a car first: GET IN UNIT 07 (uniform only) or GET IN MY HONDA.':'You\'ll need a car. Unit 07 and your Honda are in staff parking, out the back of the station or around the right side of the front lot.');
   if(/^(change|change clothes|change into|get changed|get dressed|put on|wear|dress|change outfit)\b/.test(s))return doChange(s);
   if(/^(look under|check under|crawl under|search under)/.test(s))return doUnder(s.replace(/^(look|check|crawl|search) under/,'').trim());
@@ -376,6 +417,9 @@ function parse(raw){
   if(/^(score|points)$/.test(s))return say(`You have ${S.score} of ${S.max} points. A good cop does things by the book; the book gives points.`);
   if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='staff')return say('Staff parking behind Precinct 9. Your Unit 07 sits up front on the left, your red Honda beside it. Three more cruisers line the building by the steel STAFF door. The gap in the fence behind you leads around to the front lot.'+(S.civ?'\nYou\'re in street clothes: Unit 07 is off limits until you change back.':''),'Staff Parking');
   if(/^(look|look around|l|where am i|describe)$/.test(s)&&inCarScene()){const c=CARS[scene];return say((scene==='cruiser07'?'Behind the wheel of Unit 07. Radio on the dash, the mobile terminal glowing green, tonight\'s clipboard by the shifter.':'Behind the wheel of your Honda. Five-speed, one working cassette deck, and the smell of old fries.')+(c.at==='station'?' Through the windshield, the staff lot gate stands open to the street.':' You\'re parked at '+DEST[c.at].name+'.')+'\n'+(scene==='cruiser07'?'USE RADIO or USE COMPUTER to pick a destination, or type DRIVE TO AIRPORT, BAR, HOME'+(missionOn()?', CEDAR':'')+'. GET OUT to leave the car.':'START CAR to pick a destination, or type DRIVE TO AIRPORT, BAR, HOME'+(missionOn()?', CEDAR':'')+'. GET OUT to leave the car.'),scene==='cruiser07'?'Unit 07':'Your Honda')}
+  if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='apark')return say('Williams Airport. A brick terminal with a squat control tower, a jet waiting on the apron, and hills going blue behind the runway. Striped bollards guard the curb.\nYou\'re on the near side of the access road. The crosswalk is to your left. Short-term parking, and your car, is behind you to the right.','Williams Airport');
+  if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='across')return say((P.y<958?'The terminal curb. The doors are right behind you; the road and your car are back across the crosswalk.':'The crosswalk in front of the terminal. Two lanes of traffic: the near lane runs left to right, the far lane right to left. Signals on both poles, a push button, and amber lights set into the road.')+'\nRight now the signal shows '+(TR.phase==='walk'?'the walking man.':TR.phase==='flash'?'a flashing orange hand.':'a steady orange hand: DON\'T WALK.')+' Remember to LOOK BOTH WAYS.','Crosswalk');
+  if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='aconc')return say('Inside the Williams Airport concourse. BAG DROP on the left, a TSA CHECKPOINT past it, an INFORMATION desk in the middle, and an escalator down to CAR RENTAL. Through the windows, a jet waits at the gate. The place is nearly empty.\nOne suitcase sits alone on the bag drop belt.','Concourse');
   if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='lobby')return say('The front lobby of Precinct 9. Late sun slants through the high windows and across the tile. A big POLICE shield hangs over the wood paneling on the left. The public Records windows are dark for the night. Two vinyl chairs wait by the glass vestibule.\nA brown door at the back leads down the hallway to the main area.','Front Lobby');
   if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='hall')return say('The main hallway. Four doors along the back wall: BRIEFING, LOCKERS, RECORDS and INTERVIEWS. On the right, a stairwell drops down to holding and evidence. The lobby is behind you.','Main Hallway');
   if(/^(look|look around|l|where am i|describe)$/.test(s))return say("Precinct 9's parking lot at dusk. A blue sedan is parked on the left, patrol unit 14 on the right, and a path on the right leads around back to staff parking. The front doors glow warm. Shrubs line the building; an old tree leans over the lot, and chain-link posts mark the entrance behind you.\n"+(S.metRachel?'Rachel Marsh is pacing the lot, arms folded.':'A red-haired woman in a jean jacket paces the lot, glancing at the doors.')+' '+(S.metPruitt?'Pruitt is loitering by the cruiser with his coffee.':'A blond officer from the night shift is loitering by the cruiser with a coffee.'),'Precinct 9 Lot');
@@ -408,6 +452,9 @@ function doLook(rest,k){
   if(k==='pruitt')return say(S.metPruitt?'Officer Wade Pruitt. Night shift, eight years in, sleeves rolled, hair like he styled it with a stun gun. His coffee is going cold and he hasn\'t noticed.':'A blond officer, built like a vending machine, sipping coffee by your cruiser. His name tag says PRUITT. He looks like a man who just finished a long night.',hisName());
   if(k==='woman')return say(S.metRachel?'Rachel Marsh. Early thirties, red hair pulled loose by the wind, jean jacket over a work blouse. She hasn\'t slept.':'A woman in her thirties with long red hair and a jean jacket, pacing between the cars. She keeps checking the station doors like she\'s working up the nerve.',herName());
   if(o.inv){const ik=invKey[k];if(!has(ik))return noSuch(rest);if(k==='wallet')award('readwallet',1);return say(o.look)}
+  if(k==='ac_signal')return parse('look at signal');
+  if(k==='ac_road')return lookBoth();
+  if(k==='co_suit'||(k==='co_bag'&&/suitcase|tag/.test(rest)))return needNear('co_suit',()=>{say('A navy hard-shell suitcase, alone on the belt. The luggage tag reads: L. MARSH. FLT 212 TO RENO, 10:40 PM.'+(missionOn()?'\nLeon Marsh. The missing man was booked out of town tonight, and he never checked his bag. Somebody needs to hear about this.':'\nThe name means nothing to you. Yet.'));if(missionOn())award('suitcase',2)});
   if(k==='cruiser')return needNear('cruiser',()=>{say(o.look+(S.lookedCruiser?'':'\nYou walk around it, the way they taught you at the academy. Body is clean. A tire looks a bit low.'));S.lookedCruiser=true;award('walkaround',2)});
   if(k==='emblem')award('emblem',1);
   if(k==='plaque')award('plaque',1);
@@ -579,8 +626,15 @@ function radio(){
   lines.forEach(l=>say(l,'Radio'));
 }
 function doGo(rest,k){
+  if(k==='ap_car')return walkTo('ap_car',()=>goScene(S.lastCar));
+  if(scene==='across'&&/^(across|across street|over)$/.test(rest))return crossStreet();
+  if(/^(in|inside)$/.test(rest)&&scene==='across')return exitVia('ac_doors');
+  if(/^(in|inside)$/.test(rest)&&scene==='apark')return exitVia('ap_cross');
   if(/^(in|inside)$/.test(rest))return scene==='lot'?doEnter('station','door'):scene==='lobby'?exitVia('hallway'):say('You\'re already inside.');
   if(/home|away|leave/.test(rest))return say('Leaving on your first day back? Tempting. No.');
+  if(scene==='aconc'&&/^(out|outside|back|back outside)$/.test(rest))return exitVia('co_out');
+  if(scene==='across'&&/^(out|outside|back|back to car|back to parking)$/.test(rest))return exitVia('ac_back');
+  if(scene==='apark'&&/^(out|outside|back)$/.test(rest))return walkTo('ap_car',()=>goScene(S.lastCar));
   if(scene!=='lot'&&/^(out|outside|out of station)$/.test(rest))return scene==='lobby'?exitVia('frontdoor'):exitVia('lobbyback');
   if(scene==='hall'&&/^(down|downstairs|down stairs)$/.test(rest))return walkTo('stairs',goStairs);
   const D={up:[0,-1],north:[0,-1],forward:[0,-1],down:[0,1],south:[0,1],back:[0,1],backward:[0,1],backwards:[0,1],left:[-1,0],west:[-1,0],right:[1,0],east:[1,0]}[rest];
@@ -612,6 +666,9 @@ function doOpen(rest,k){
   noSuch(rest);
 }
 function doEnter(rest,k){
+  if(k==='ap_car')return walkTo('ap_car',()=>goScene(S.lastCar));
+  if(scene==='across'&&!rest)return exitVia('ac_doors');
+  if(scene==='apark'&&!rest)return exitVia('ap_cross');
   if(scene==='lot'&&(k==='door'||k==='station'||!rest))return needNear('door',enterStation);
   if(!rest&&scene==='lobby')return exitVia('hallway');
   if(k==='chairs')return doSit();
@@ -663,6 +720,8 @@ function doClose(rest,k){
   noSuch(rest);
 }
 function doUse(rest,k){
+  if(k==='ac_button')return pressButton();
+  if(k==='co_esc')return needNear('co_esc',()=>say('You ride the escalator halfway down, see the CAR RENTAL counter is closed, and ride the other one back up. Very productive.'));
   if(k==='c_radio')return radioMenu();
   if(k==='c_comp')return computerMenu();
   if(k==='h_stereo')return parse('play cassette');
@@ -700,13 +759,13 @@ function enterBriefing(){
   P.dir='up';
   if(!has('wallet')&&S.score<8&&!S.warned){S.warned=true;return say('Your hand is on the briefing room door... and you pause. The Sergeant always asks what you noticed on the way in. You haven\'t noticed much. Look around first?\n\n(Type ENTER BRIEFING ROOM again to go in anyway.)')}
   award('enter',5);
-  const tips=[];if(!S.got.has('lock'))tips.push('You left your Honda unlocked in staff parking.');if(!S.got.has('wallet'))tips.push('Something was hidden in the bushes.');if(!S.got.has('tire'))tips.push('The cruiser needed a check.');if(!S.got.has('rachel'))tips.push('The woman in the lot needed to talk.');if(!S.got.has('pruitt'))tips.push('Pruitt had last night\'s story.');else if(!S.got.has('cedar'))tips.push('Pruitt was on Cedar Ave last night. Ask him.');if(!S.got.has('showwallet')&&has('wallet'))tips.push('Rachel could have identified the wallet.');if(!S.got.has('quarter'))tips.push('Coffee money was close by.');if(!S.got.has('records'))tips.push('Doris in Records had the file.');if(!S.got.has('cedardrive'))tips.push('You never drove out to 412 Cedar.');if(!S.got.has('locker'))tips.push('Your locker had your gear.');
+  const tips=[];if(!S.got.has('lock'))tips.push('You left your Honda unlocked in staff parking.');if(!S.got.has('wallet'))tips.push('Something was hidden in the bushes.');if(!S.got.has('tire'))tips.push('The cruiser needed a check.');if(!S.got.has('rachel'))tips.push('The woman in the lot needed to talk.');if(!S.got.has('pruitt'))tips.push('Pruitt had last night\'s story.');else if(!S.got.has('cedar'))tips.push('Pruitt was on Cedar Ave last night. Ask him.');if(!S.got.has('showwallet')&&has('wallet'))tips.push('Rachel could have identified the wallet.');if(!S.got.has('quarter'))tips.push('Coffee money was close by.');if(!S.got.has('records'))tips.push('Doris in Records had the file.');if(!S.got.has('cedardrive'))tips.push('You never drove out to 412 Cedar.');if(!S.got.has('locker'))tips.push('Your locker had your gear.');if(!S.got.has('suitcase'))tips.push('Somebody left a suitcase at the airport.');if(!S.got.has('lookboth'))tips.push('At the airport crosswalk, look both ways.');
   S.over=true;
   say(`You push through the briefing room doors. Rows of tired faces turn. The Sergeant stops mid-sentence.\n"${has('wallet')?'Is that a wallet? Marsh? Get in here, Officer. Now.':'You\'re late. Sit.'}"`,'Briefing Room');
   say(`End of Chapter 1.\nScore: ${S.score} of ${S.max}.\n${tips.length?'Missed: '+tips.join(' '):'A perfect start. By the book.'}\n\nChapter 2, The Briefing, is coming soon.`,'Scene Complete');
 }
 function help(){
-  say('Type what you want to do, verb then thing. You move only by typing.\nGO TO CRUISER, WALK TO WOMAN, GO LEFT, LOOK AT DOOR, EXAMINE CRUISER, SEARCH BUSHES, LOOK UNDER SEDAN, TALK TO WOMAN, ASK RACHEL ABOUT LEON, SHOW WALLET TO RACHEL, TALK TO OFFICER, ASK PRUITT ABOUT CEDAR AVE, LOCK CAR, TALK TO DISPATCH, ENTER STATION.\nInside: WALK DOWN HALLWAY, GO OUTSIDE, ENTER LOCKER ROOM, TALK TO DORIS, ASK DORIS ABOUT LEON, GO DOWNSTAIRS, ENTER BRIEFING ROOM, CHANGE CLOTHES.\nDriving: GO TO STAFF PARKING, GET IN UNIT 07 or GET IN MY HONDA, then USE RADIO, START CAR or DRIVE TO AIRPORT / BAR / HOME / CEDAR. GET OUT at the station. INVENTORY, SCORE.\nSuggestions appear above the box as you type: tap one, or press Tab to complete.','Help');
+  say('Type what you want to do, verb then thing. You move only by typing.\nGO TO CRUISER, WALK TO WOMAN, GO LEFT, LOOK AT DOOR, EXAMINE CRUISER, SEARCH BUSHES, LOOK UNDER SEDAN, TALK TO WOMAN, ASK RACHEL ABOUT LEON, SHOW WALLET TO RACHEL, TALK TO OFFICER, ASK PRUITT ABOUT CEDAR AVE, LOCK CAR, TALK TO DISPATCH, ENTER STATION.\nInside: WALK DOWN HALLWAY, GO OUTSIDE, ENTER LOCKER ROOM, TALK TO DORIS, ASK DORIS ABOUT LEON, GO DOWNSTAIRS, ENTER BRIEFING ROOM, CHANGE CLOTHES.\nDriving: GO TO STAFF PARKING, GET IN UNIT 07 or GET IN MY HONDA, then USE RADIO, START CAR or DRIVE TO AIRPORT / BAR / HOME / CEDAR. GET OUT at the station, or PARK then GET OUT at the airport. At a crosswalk: LOOK BOTH WAYS, PRESS BUTTON, WAIT, CROSS STREET. INVENTORY, SCORE.\nSuggestions appear above the box as you type: tap one, or press Tab to complete.','Help');
 }
 
 /* ---------- autocomplete ---------- */
@@ -715,9 +774,12 @@ function vocab(){
   if(has('wallet'))base.push('look at wallet');if(has('photo'))base.push('look at photo');if(has('flashlight'))base.push('look at flashlight');if(has('get-well card'))base.push('read card');
   const objs=()=>{for(const k in OBJ){const o=OBJ[k];if(o.inv||o.npc||o.scene!==scene)continue;base.push('look at '+o.name);if(o.at)base.push('go to '+o.name)}};
   const dn=['drive to airport','drive to the anchor bar','drive home','drive to station'];if(missionOn())dn.unshift('drive to 412 cedar ave');
-  if(scene==='cruiser07'){base.push('use radio','use computer','look at clipboard','get out',...dn);return [...new Set(base)]}
-  if(scene==='honda'){base.push('start car','play cassette','get out',...dn);return [...new Set(base)]}
+  if(scene==='cruiser07'){base.push('use radio','use computer','look at clipboard','get out','park car',...dn);return [...new Set(base)]}
+  if(scene==='honda'){base.push('start car','play cassette','get out','park car',...dn);return [...new Set(base)]}
   if(scene==='staff'){base.push('get in unit 07','get in my honda','lock my honda','go back inside','go to front lot','look at sign');objs();return [...new Set(base)]}
+  if(scene==='apark'){base.push('go to crosswalk','go back to car','look at plane','look at tower','look at sign');objs();return [...new Set(base)]}
+  if(scene==='across'){base.push('look both ways','press button','wait for walk signal','cross street','enter airport','go back to parking','look at signal');objs();return [...new Set(base)]}
+  if(scene==='aconc'){base.push('look at suitcase','look at bag drop','look at checkpoint','look at information desk','use escalator','go outside');objs();return [...new Set(base)]}
   if(scene==='hall')base.push('go to staff parking','change clothes');
   if(scene==='lobby'){base.push('walk down hallway','go outside','read police shield','sit in chair');objs();return [...new Set(base)]}
   if(scene==='hall'){base.push('enter briefing room','enter locker room','open locker','talk to doris','ask doris about leon marsh','ask doris about kraus','ask doris about pawn shop','open interview room','go downstairs','go back to lobby');objs();return [...new Set(base)]}
@@ -738,6 +800,10 @@ function vocab(){
 function contextual(){
   const out=[];
   if(scene==='cruiser07')return [missionOn()&&!S.got.has('cedardrive')?'drive to 412 cedar ave':'use radio','use computer','look at clipboard','drive to airport','get out'];
+  if(scene==='apark')return ['go to crosswalk','look around','look at plane','go back to car'];
+  if(scene==='across')return P.y<958?['enter airport','look both ways','cross street','look around']:TR.phase==='dont'?['look both ways','press button','wait for walk signal','look around']:['look both ways','cross street','look at signal','look around'];
+  if(scene==='aconc')return [S.got.has('suitcase')?'look at checkpoint':'look at suitcase','look at information desk','use escalator','look around','go outside'];
+  if((scene==='honda'||scene==='cruiser07')&&CARS[scene].at==='airport')return S.parked?['get out','drive home','look around']:['park car','drive home','look around'];
   if(scene==='honda')return ['start car','drive home','drive to the anchor bar','play cassette','get out'];
   if(scene==='staff'){if(!S.carLocked)out.push('lock my honda');out.push(S.civ?'get in my honda':'get in unit 07',S.civ?'get in unit 07':'get in my honda','go back inside','go to front lot','look around');return out.slice(0,6)}
   if(scene==='lobby'){if(!S.got.has('plaque'))out.push('read police shield');out.push('walk down hallway','look around','look at chairs','go outside','inventory');return out}
@@ -846,7 +912,7 @@ function step(ts){
   if(P.moving&&P.turn){P.dir=dir4(P.vx,P.vy);P.d8=dir8(P.vx,P.vy);P.turn=false}
   if(arrived&&P.onArrive){const f=P.onArrive;P.onArrive=null;f()}
   for(const k in NPC)npcAI(NPC[k],k,dt);
-  driveStep(dt);
+  driveStep(dt);planeStep(dt);trafficStep(dt);
   $('sound').textContent=SC[scene].label();
   draw();requestAnimationFrame(step);
 }
@@ -881,7 +947,9 @@ function draw(){
   if(inCarScene())return drawCarScene();
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
   cx.drawImage(IMG[SC[scene].bg],0,0,W,H);
-  const list=[{y:P.y,f:drawCop},...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
+  if(scene==='apark')drawPlane();
+  if(scene==='across')drawCrossing();
+  const list=[{y:P.y,f:S.dead?drawDead:drawCop},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
   for(const d of list)d.f();
 }
 
@@ -893,7 +961,7 @@ const CARS={
 const DEST={
   station:{name:'Precinct 9',w:['station','precinct','precinct 9','back to station','headquarters','hq','work','staff parking','back']},
   mission:{name:'412 Cedar Ave',w:['cedar','412','cedar ave','cedar avenue','412 cedar','412 cedar ave','mission','leon','leons','marsh','scene','call']},
-  airport:{name:'Harbor Falls Airport',w:['airport','the airport','terminal','planes','airfield']},
+  airport:{name:'Williams Airport',w:['airport','the airport','terminal','planes','airfield','williams','williams airport']},
   bar:{name:'The Anchor Bar',w:['bar','the bar','anchor','the anchor','anchor bar','pub','tavern','saloon']},
   home:{name:'Home, 22 Birch St',w:['home','house','my house','my place','birch','birch st','birch street']},
 };
@@ -929,6 +997,7 @@ function drive(dest){
   const car=CARS[scene];if(!car)return say('You need to be in a car.');
   if(dest==='mission'&&!missionOn())return say('You don\'t have a mission location yet. Talk to people first.');
   if(car.at===dest)return say('You\'re already here.');
+  S.parked=false;
   Object.assign(DRV,{on:true,t:0,pos:0,dest,fromStation:car.at==='station',car:scene});
   sugg.classList.remove('on');cmd.blur();
   banner((scene==='cruiser07'?'En route: ':'Driving to ')+DEST[dest].name);
@@ -939,20 +1008,21 @@ function arrive(){
   const cop=DRV.car==='cruiser07',civ=S.civ;
   const T={
     station:'You pull back into staff parking and kill the engine. The station\'s back door is a few steps away.',
-    airport:cop?'Harbor Falls Municipal. Two gates, one lounge, and a taxi line that hasn\'t moved since 1979. A cabbie flags you down to complain about a different cabbie. You nod like it matters.':'Harbor Falls Municipal. You watch a 727 lumber into the dusk and think about taking a vacation. You won\'t.',
+    airport:(cop?'Williams Airport. Two gates, one lounge, and a taxi line that hasn\'t moved since 1979. A cabbie waves at the marked unit like you\'re his ride.':'Williams Airport. You watch a jet lumber into the dusk and think about taking a vacation. You won\'t.')+'\nYou\'re idling in the drop-off lane. PARK, then GET OUT.',
     bar:cop?'The Anchor, down by the docks. The neon anchor buzzes. The second you park a marked unit out front, three men inside discover urgent business out the back door.':'The Anchor. Nobody looks twice at a guy in a denim jacket. Through the window you can see Mickey the bartender, and a flyer on the corkboard: LUCKY\'S PAWN. WE BUY ANYTHING.',
     home:'22 Birch St. Your cat watches from the front window with total contempt. The porch light is on a timer, which is more than you can say for yourself.',
     mission:'412 Cedar Ave. Leon Marsh\'s building is dark except for one porch light. No brown Nova on the street.'+(S.got.has('cedar')||S.got.has('records')?'\nIn the alley you spot fresh tire tracks and a snapped-off side mirror lying in the gravel. The mirror housing is painted white, like the Nova\'s driver door.':'\nA neighbor\'s curtain twitches. Someone here knows something.')+(cop?'\nYou radio it in: "Seven, show me on scene at 412 Cedar."':'\nIn plain clothes, nobody on Cedar pays you any attention. That could be useful.'),
   };
   setTimeout(()=>{
     if(dest==='mission'&&(S.got.has('cedar')||S.got.has('records')))award('cedardrive',2);
-    say(T[dest]+(dest==='station'?'':'\nGetting out here isn\'t possible yet; this part of Harbor Falls is still being built. Drive somewhere else, or back to the station.'),DEST[dest].name);
+    say(T[dest]+(dest==='station'||dest==='airport'?'':'\nGetting out here isn\'t possible yet; this part of Harbor Falls is still being built. Drive somewhere else, or back to the station.'),DEST[dest].name);
   },900);
 }
 function getOut(){
   const car=CARS[scene];
+  if(car.at==='airport'){if(!S.parked)return say('You can\'t leave it in the drop-off lane. PARK first.');S.lastCar=scene;return goScene('apark')}
   if(car.at!=='station')return say('You stay behind the wheel. This stop isn\'t open yet. Drive back to the station to get out.');
-  goScene('staff');
+  S.lastCar=scene;goScene('staff');
 }
 function banner(text,ms=0){const b=$('banner');b.textContent=text;b.classList.add('on');clearTimeout(b._t);if(ms)b._t=setTimeout(()=>b.classList.remove('on'),ms)}
 
@@ -1083,6 +1153,140 @@ function driveStep(dt){
   const s=Math.max(0,Math.min(1,DRV.t/1.4,(DRV.dur-DRV.t)/1.8));
   DRV.pos+=dt*(10+52*s*s);
   if(DRV.t>=DRV.dur){DRV.on=false;arrive()}
+}
+
+/* ---------- Williams Airport: parking, crosswalk, concourse ---------- */
+const AC=()=>window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,t0,dur,type='square',vol=.08){try{const a=AC(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+dur);
+  o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.05)}catch(e){}}
+function noise(dur,vol,f0,f1,peak=.5){try{const a=AC(),n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+  const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(f0,a.currentTime);fl.frequency.linearRampToValueAtTime(f1,a.currentTime+dur);
+  const g=a.createGain();g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(vol,a.currentTime+dur*peak);g.gain.linearRampToValueAtTime(.0001,a.currentTime+dur);
+  s.connect(fl).connect(g).connect(a.destination);s.start()}catch(e){}}
+const horn=()=>{tone(392,0,.55,'sawtooth',.06);tone(494,0,.55,'sawtooth',.05)};
+const thud=()=>{noise(.35,.9,500,80,.05);tone(70,0,.3,'sine',.3)};
+
+/* the plane that climbs out over the parking lot */
+const PLANE={t:-1,dur:9};
+function planeStep(dt){if(PLANE.t<0)return;PLANE.t+=dt;if(PLANE.t>PLANE.dur)PLANE.t=-1}
+function drawPlane(){
+  if(PLANE.t<0)return;const k=PLANE.t/PLANE.dur,im=IMG.plane;
+  const x=-460+k*1850,y=1000-k*820-Math.sin(k*Math.PI)*30,s=.62-.3*k;
+  cx.save();cx.translate(x,y);cx.rotate(-.13);cx.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);cx.restore();
+}
+function flyover(){PLANE.t=0;noise(PLANE.dur,.35,300,1400,.45)}
+
+/* crosswalk: signal cycle and traffic */
+const LANES={far:{bottom:1176,w:650,dir:-1,speed:830,band:[958,1192]},near:{bottom:1410,w:830,dir:1,speed:1060,band:[1192,1430]}};
+const TR={phase:'dont',t:0,dontDur:10,id:0,cars:[],spawn:.6,looked:-1,vanPhase:-1,lane:null};
+const laneOf=y=>y>=LANES.far.band[0]&&y<LANES.far.band[1]?'far':y>=LANES.near.band[0]&&y<LANES.near.band[1]?'near':null;
+const CARIMG=['sedan','sedanB','sedanG','sedan','sedanB','van'];
+function addCar(lane,img,x,speed,runner=false){
+  const L=LANES[lane],im=IMG[img],w=L.w*(img==='van'?1.02:1),h=im.height*w/im.width;
+  TR.cars.push({lane,img,x:x??(L.dir>0?-w-10:W+10),w,h,speed:speed||L.speed*(.9+Math.random()*.2),runner});
+}
+function huntCar(lane,img,tHit,speed){ // a car whose bumper reaches the player in tHit seconds
+  const L=LANES[lane],im=IMG[img],w=L.w*(img==='van'?1.02:1),v=speed||L.speed;
+  addCar(lane,img,L.dir>0?P.x-w-v*tHit:P.x+v*tHit,v);
+}
+function resetCrossing(){Object.assign(TR,{phase:'dont',t:3,dontDur:10,cars:[],spawn:.4,lane:null});TR.id++}
+function trafficStep(dt){
+  if(scene!=='across')return;
+  TR.t+=dt;
+  if(TR.phase==='dont'&&TR.t>=TR.dontDur){TR.phase='walk';TR.t=0;TR.id++;tone(1200,0,.08,'square',.05)}
+  else if(TR.phase==='walk'&&TR.t>=7){TR.phase='flash';TR.t=0}
+  else if(TR.phase==='flash'&&TR.t>=3){TR.phase='dont';TR.t=0;TR.dontDur=10;TR.spawn=.3;
+    const l=laneOf(P.y);if(l&&!S.dead)setTimeout(()=>{if(scene==='across'&&laneOf(P.y)===l&&!S.dead)huntCar(l,'sedan',.5)},700)}
+  if(TR.phase==='walk'&&Math.floor(TR.t*2)!==Math.floor((TR.t-dt)*2))tone(880,0,.05,'square',.025); // accessible chirp
+  if(TR.phase==='dont'&&TR.t<TR.dontDur-2.4){TR.spawn-=dt;if(TR.spawn<=0){addCar(Math.random()<.5?'near':'far',CARIMG[Math.floor(Math.random()*CARIMG.length)]);TR.spawn=1+Math.random()*1.7}}
+  for(const c of TR.cars)c.x+=LANES[c.lane].dir*c.speed*dt;
+  TR.cars=TR.cars.filter(c=>c.x>-c.w-60&&c.x<W+60);
+  if(S.dead)return;
+  const l=laneOf(P.y);
+  if(l&&l!==TR.lane){ // just stepped into a lane
+    if(TR.phase==='dont'&&!TR.cars.some(c=>c.lane===l))huntCar(l,CARIMG[Math.floor(Math.random()*5)],.3);
+    else if(TR.phase!=='dont'&&TR.looked!==TR.id&&TR.vanPhase!==TR.id){TR.vanPhase=TR.id;huntCar(l,'van',.32,1250);horn()}
+  }
+  TR.lane=l;
+  if(l)for(const c of TR.cars)if(c.lane===l&&P.x>c.x+c.w*.06&&P.x<c.x+c.w*.94)return die(c);
+}
+function die(c){
+  S.dead=true;P.path=[];P.onArrive=null;P.moving=false;thud();
+  const van=c.img==='van';
+  setTimeout(()=>{
+    onClose=retryCrossing;
+    say((van?'The black van never even slowed down.':'The driver never saw you. You never saw the driver.')+' You are flattened in the crosswalk in front of Williams Airport, which makes the evening news and the department\'s next safety video.\n'+(van?'It ran the light. The walking man means you may cross, not that everyone will stop.':TR.phase==='dont'?'The signal said DON\'T WALK.':'You were still in the road when the light changed.')+' Rule one, rookie: LOOK BOTH WAYS before you step off the curb.\n\nPress OK to try again from the curb.','You Have Died');
+  },1100);
+}
+function retryCrossing(){S.dead=false;P.x=470;P.y=1580;P.dir='up';P.path=[];resetCrossing();renderSugg()}
+function lookBoth(){
+  if(scene!=='across')return say('No traffic to worry about here.');
+  if(S.dead)return;
+  award('lookboth',2);
+  const far=P.y<LANES.far.band[0];
+  if(TR.phase==='dont')return say('You look left: a sedan doing forty, headlights on. You look right: more coming. The signal across the street shows the orange hand: DON\'T WALK.\nPRESS BUTTON, then WAIT for the walking man.');
+  TR.looked=TR.id;
+  if(TR.vanPhase!==TR.id){
+    TR.vanPhase=TR.id;far?addCar('far','van',W+300,1250,true):addCar('near','van',-LANES.near.w-300,1250,true);setTimeout(horn,250);
+    return say('The walking man is lit. You look '+(far?'right':'left')+' anyway.\nA black van is coming up the '+(far?'far':'near')+' lane, fast, and it isn\'t stopping. You stay on the curb. It blows through the crosswalk with its horn blaring and is gone. Tinted windows, no front plate.\nNow it\'s clear both ways.');
+  }
+  say('Left: clear. Right: clear. The traffic is stopped for the walk signal. Safe to CROSS STREET.');
+}
+function pressButton(){
+  if(scene!=='across')return say('There\'s no button here.');
+  award('button',1);
+  if(TR.phase==='dont'){TR.dontDur=Math.min(TR.dontDur,TR.t+3.5);return say('You thumb the crosswalk button on the pole. It clicks and says WAIT in a robot voice. The cars keep coming... for now.')}
+  say('You press the button. The walking man is already lit, which you\'d know if you looked up.');
+}
+function waitSignal(){
+  if(scene!=='across')return null;
+  if(TR.phase==='dont'){TR.dontDur=Math.min(TR.dontDur,TR.t+2.5);return say('You wait on the curb. Traffic thins out, and the signal is about to change.')}
+  return say(TR.phase==='walk'?'The walking man is lit. Look both ways, then CROSS STREET.':'The orange hand is flashing: don\'t start crossing now.');
+}
+function crossStreet(){
+  if(scene!=='across')return say('There\'s no street to cross here.');
+  if(P.y<LANES.far.band[0])return walkPt(P.x,1580);
+  walkPt(Math.max(320,Math.min(620,P.x)),895);
+}
+
+/* drawing: signals, studs, cars */
+const SIG=[[76,593],[793,593]];
+function drawHand(x,y,on){
+  cx.fillStyle='#160904';cx.fillRect(x,y,72,72);
+  if(!on)return;cx.fillStyle='#ff7a1e';
+  const R=(a,b,c,d)=>cx.fillRect(x+a*4,y+b*4,c*4,d*4);
+  R(5,4,2,6);R(7,3,2,7);R(9,3,2,7);R(11,4,2,7);R(5,9,8,5);R(3,8,2,4);R(4,11,2,2);R(6,14,6,2);
+}
+function drawCrossing(){
+  const ph=TR.phase,blink=Math.floor(performance.now()/450)%2;
+  if(ph!=='walk')for(const [x,y] of SIG)drawHand(x,y,ph==='dont'||blink);
+  if(ph==='walk'){const p=.35+.35*Math.sin(performance.now()/160);cx.save();cx.globalCompositeOperation='lighter';
+    for(const [x,y,r] of [[205,985,16],[180,1035,18],[145,1100,20],[105,1184,23],[40,1303,26],[735,985,16],[760,1033,18],[797,1100,20],[841,1184,23],[902,1303,26]]){
+      const g=cx.createRadialGradient(x,y,1,x,y,r*2.2);g.addColorStop(0,`rgba(255,190,80,${p})`);g.addColorStop(1,'rgba(255,190,80,0)');cx.fillStyle=g;cx.fillRect(x-r*2.2,y-r*2.2,r*4.4,r*4.4)}
+    cx.restore()}
+}
+function drawCar(c){
+  const L=LANES[c.lane],y=L.bottom-c.h;
+  cx.fillStyle='rgba(10,8,20,.35)';cx.beginPath();cx.ellipse(c.x+c.w/2,L.bottom-4,c.w*.48,c.h*.07,0,0,Math.PI*2);cx.fill();
+  cx.save();if(L.dir<0){cx.translate(c.x+c.w,0);cx.scale(-1,1);cx.drawImage(IMG[c.img],0,y,c.w,c.h)}else cx.drawImage(IMG[c.img],c.x,y,c.w,c.h);cx.restore();
+}
+function drawDead(){
+  const sc=scaleAt(P.y),Hc=sc*487;
+  cx.save();cx.translate(P.x-Hc*.45,P.y-Hc*.12);cx.rotate(Math.PI/2);
+  if(S.civ)sheet(IMG.copWc,{x:0,y:0},CIV,Hc,0,0);else{const im=IMG.front,k=Hc/487;cx.drawImage(im,-im.width*k/2,-im.height*k,im.width*k,im.height*k)}
+  cx.restore();
+}
+
+/* leaving the car at the airport */
+function parkCar(){
+  const car=CARS[scene];
+  if(car.at==='station')return say('You\'re already parked in staff parking.');
+  if(car.at!=='airport')return say('No need to park. You can\'t get out here yet; this part of Harbor Falls is still being built.');
+  if(S.parked)return say('You\'re already parked in short-term Lot B. GET OUT and walk to the crosswalk.');
+  S.parked=true;banner('Short-term parking, Lot B',2200);
+  say('You leave the drop-off lane and nose '+(scene==='cruiser07'?'Unit 07':'the Honda')+' into short-term parking, Lot B. The terminal is across the access road. GET OUT and walk to the crosswalk.');
 }
 
 function boot(){
