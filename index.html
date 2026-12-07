@@ -125,10 +125,11 @@ const fine=matchMedia('(pointer:fine)').matches;
 
 /* ---------- assets ---------- */
 const IMG={};
-const files={staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',frontc:'assets/cop_front_civ.png',backc:'assets/cop_back_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
+const files={staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
 let loaded=0;const total=Object.keys(files).length;
 for(const k in files){const i=new Image();i.onload=()=>{if(++loaded===total)boot()};i.src=files[k];IMG[k]=i}
 // walk atlases: cell size, content height, foot offset from cell bottom, row per direction
+const CIV={cw:168,ch:216,body:203,foot:7,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
 const COP={cw:171,ch:297,body:285,foot:6,rows:{down:0,left:1,right:2,up:3}};
 const PRU={cw:133,ch:210,body:198,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
 const GIRL={cw:128,ch:205,body:193,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
@@ -842,7 +843,7 @@ function npcAI(N,k,dt){
 function step(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   const arrived=move(P,dt,215);
-  if(P.moving&&P.turn){P.dir=dir4(P.vx,P.vy);P.turn=false}
+  if(P.moving&&P.turn){P.dir=dir4(P.vx,P.vy);P.d8=dir8(P.vx,P.vy);P.turn=false}
   if(arrived&&P.onArrive){const f=P.onArrive;P.onArrive=null;f()}
   for(const k in NPC)npcAI(NPC[k],k,dt);
   driveStep(dt);
@@ -858,6 +859,10 @@ function drawCop(){
   if(S.inCar)return;
   const cv=S.civ?'c':'';
   const sc=scaleAt(P.y),Hc=sc*487;shadow(P.x,P.y,sc);
+  if(S.civ&&!S.crouched){
+    if(!P.moving){sheet(IMG.copWc,P,CIV,Hc,P.dir==='left'||P.dir==='right'?1:0,CIV.rows[P.dir]);return}
+    const g=gait(P,27*sc/0.5);sheet(IMG.copWc,P,CIV,Hc,g.frame??1,CIV.rows[P.d8||P.dir],g.bob*sc*6);return;
+  }
   if(S.crouched||!P.moving&&(P.dir==='down'||P.dir==='up')&&!S.crouched){
     const im=IMG[(S.crouched?'crouch':P.dir==='up'?'back':'front')+cv];
     const flip=S.crouched&&P.dir==='left',k=Hc/487,w=im.width*k,h=im.height*k;
