@@ -92,11 +92,24 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #coin.go .ins{animation:blink .14s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheen{animation:none}.glow{animation-duration:4s}#coin .ins{animation:none}}
+#inv{position:fixed;inset:0;z-index:50;background:rgba(10,10,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#inv[hidden]{display:none}
+#inv .ibox{position:relative;width:min(96vw,760px);aspect-ratio:1774/887}
+#inv .ibox>img{width:100%;height:100%;display:block;image-rendering:pixelated}
+#islots button{position:absolute;width:11.95%;height:23.9%;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6%}
+#islots button.sel{box-shadow:0 0 0 3px #f6d36a inset,0 0 14px #f6d36a88}
+#islots i{display:block;width:78%;height:78%;background:url(assets/items.png) no-repeat;background-size:1700% 100%;image-rendering:pixelated}
+#ix{position:absolute;left:88.6%;top:13.2%;width:6.2%;height:12.2%;border:0;background:none;cursor:pointer}
+#iinfo{width:min(96vw,760px);min-height:5.2em;font:500 clamp(16px,2.2vh,20px)/1.3 "Pixelify Sans",monospace;color:#f7ecc9;background:#3a2a22;border:3px solid #c9963a;box-shadow:0 0 0 3px #1b1a2e;padding:10px 14px}
+#iinfo b{display:block;font-weight:700;color:#f6d36a;font-size:1.1em;margin-bottom:2px}
+#ipg{display:flex;gap:10px;align-items:center;font:600 16px "Pixelify Sans",monospace;color:#f7ecc9}
+#ipg button{font:inherit;color:#1b1a2e;background:#e8b33a;border:3px solid #1b1a2e;padding:4px 14px;cursor:pointer}
+#ipg button:disabled{opacity:.35}
 </style>
 </head>
 <body>
 <div id="game">
-  <div id="top"><b id="score">Score: 0 of 42</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
+  <div id="top"><b id="score">Score: 0 of 43</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
   <div id="stage"><canvas id="cv" width="941" height="1672"></canvas><div id="pts"></div><div id="fade"></div><div id="banner" aria-live="polite"></div>
     <div id="dlg" role="dialog" aria-live="polite" aria-labelledby="dh"><div class="frame st"><div class="panel st"><h2 id="dh"></h2><div id="db"></div><div id="opts" hidden></div><div class="btns"><button class="btn pri st" id="bPri" type="button">OK</button><button class="btn sec st" id="bSec" type="button">Skip</button></div></div></div></div>
   </div>
@@ -110,6 +123,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     </form>
   </div>
 </div>
+  <div id="inv" hidden role="dialog" aria-label="Inventory"><div class="ibox"><img src="assets/inv_panel.png" alt=""><div id="islots"></div><button id="ix" aria-label="Close inventory"></button></div><div id="ipg"></div><div id="iinfo"></div></div>
   <div id="splash" role="button" tabindex="0" aria-label="Insert coin to start">
     <div class="art"><i class="glow r"></i><i class="glow b"></i><i class="glow rr"></i><i class="glow br"></i><i class="sheen"></i></div>
     
@@ -135,7 +149,7 @@ const PRU={cw:133,ch:210,body:198,foot:6,rows:{down:0,left:1,right:2,up:3,downle
 const GIRL={cw:128,ch:205,body:193,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
 
 /* ---------- state ---------- */
-const S={score:0,max:42,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
+const S={score:0,max:43,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook','cellphone','credit card','briefcase'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
 const P={x:470,y:1470,dir:'up',moving:false,dist:0,path:[],onArrive:null};
 const R={x:420,y:1300,dir:'right',moving:false,dist:0,path:[],wait:2,hold:false,speed:110,stride:15,img:'girl',meta:GIRL,size:0.9,
   pts:[[250,1300],[380,1250],[520,1265],[470,1370],[320,1370],[560,1330]]};   // Rachel Marsh
@@ -217,6 +231,15 @@ Object.assign(OBJ,{
   stairs:{scene:'hall',name:'stairs',w:['stairs','stairwell','staircase','downstairs','down stairs','steps','basement','holding','evidence','cells','railing','stair'],at:[650,1450],look:'A stairwell with steel railings leads down. A sign on the wall: HOLDING & EVIDENCE.'},
   lobbyback:{scene:'hall',name:'lobby',w:['lobby','front','back to lobby','front lobby','exit','outside','front door','entrance'],at:[470,1640],exit:'lobby',look:'The way back to the front lobby.'},
   hskylight:{scene:'hall',name:'skylights',w:['skylights','high windows','windows','clerestory','ceiling','beams','lights','lamps'],at:null,look:'More clerestory windows. Somebody decided the station needed light from above. Probably the same somebody who never fixed the air conditioner.'},
+  cuffs:{name:'handcuffs',w:['handcuffs','cuffs','hand cuffs','bracelets'],inv:true,look:'Department-issue Peerless handcuffs. The key is on your belt, where it belongs.'},
+  beretta:{name:'beretta',w:['beretta','gun','pistol','sidearm','weapon','firearm','9mm','service weapon'],inv:true,look:'Your Beretta 92F service pistol. Cleaned, checked, holstered. It stays that way unless it absolutely can\'t.'},
+  bnote:{name:'bloodstained note',w:['note','bloodstained note','bloody note','blood stained note','letter','paper'],inv:true,look:'A crumpled note, stained rust-brown at one corner. Shaky handwriting: "They know about the ticket. Airport, 10:40. Don\'t trust the van. L." Somebody slid it through the vent of your locker.'},
+  spray:{name:'pepper spray',w:['pepper spray','spray','mace','oc spray','canister'],inv:true,look:'A canister of OC pepper spray. Point the arrow away from your face. They make you learn that one the hard way at the academy.'},
+  phone:{name:'cellphone',w:['cellphone','cell phone','phone','mobile','mobile phone','brick phone'],inv:true,look:'Your cellphone, roughly the size and weight of a brick. One bar of battery, two bars of signal on a good day.'},
+  briefcase:{name:'briefcase',w:['briefcase','satchel','my briefcase'],inv:true,look:'Your battered leather briefcase. Academy refresher binder, a spare notebook and a sandwich of uncertain age.'},
+  ammo:{name:'ammunition',w:['ammunition','ammo','bullets','rounds','magazine','magazines','clip','box of ammo'],inv:true,look:'A box of 9mm rounds and two spare magazines for the Beretta.'},
+  ccard:{name:'credit card',w:['credit card','visa','plastic','creditcard'],inv:true,look:'Your Visa card. Its limit is lower than your opinion of it.'},
+  medkit:{name:'medkit',w:['medkit','med kit','first aid','first aid kit','first-aid kit','medical kit','kit','bandages'],inv:true,look:'A red first-aid kit: gauze, tape, a cold pack and aspirin. Better to carry it and not need it.'},
   flashlight:{name:'flashlight',w:['flashlight','torch','light'],inv:true,look:'Your five-cell Maglite. Heavy enough to count as a weapon in court.'},
   card:{name:'card',w:['card','get well card','get-well card'],inv:true,look:'A get-well card signed by the whole squad. "Welcome back, Kess!" Pruitt\'s signature is just a drawing of a goat.'},
 });
@@ -268,7 +291,7 @@ Object.assign(OBJ,{
   co_seats:{scene:'aconc',name:'seats',w:['seats','seat','chairs','chair','bench','benches'],at:null,look:'Rows of black vinyl seats by the window, every one of them empty.'},
 });
 const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}},apark:{from:{across:[260,1600,'right'],honda:[600,1630,'left'],cruiser07:[600,1630,'left']}},across:{from:{apark:[470,1590,'up'],aconc:[470,895,'down']}},aconc:{from:{across:[470,1600,'up']}}};
-const invKey={flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
+const invKey={cuffs:'handcuffs',beretta:'beretta',bnote:'bloodstained note',spray:'pepper spray',phone:'cellphone',briefcase:'briefcase',ammo:'ammunition',ccard:'credit card',medkit:'medkit',flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
 
 function findObj(str){
   if(!str)return null;
@@ -412,7 +435,7 @@ function parse(raw){
   if(/^(change|change clothes|change into|get changed|get dressed|put on|wear|dress|change outfit)\b/.test(s))return doChange(s);
   if(/^(look under|check under|crawl under|search under)/.test(s))return doUnder(s.replace(/^(look|check|crawl|search) under/,'').trim());
   if(/^(look in|look inside|look through)/.test(s)&&!/window/.test(s))return doSearch(s.replace(/^look (in|inside|through)/,'').trim(),findObj(s));
-  if(/^(i|inv|inventory|what am i carrying|check pockets)$/.test(s))return say('You are carrying:\n'+S.inv.map(i=>'• '+i).join('\n'),'Inventory');
+  if(/^(i|inv|inventory|what am i carrying|check pockets|open inventory|items|look at inventory)$/.test(s))return openInv();
   if(/^(help|\?|hint|hints|what can i do)$/.test(s))return help();
   if(/^(score|points)$/.test(s))return say(`You have ${S.score} of ${S.max} points. A good cop does things by the book; the book gives points.`);
   if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='staff')return say('Staff parking behind Precinct 9. Your Unit 07 sits up front on the left, your red Honda beside it. Three more cruisers line the building by the steel STAFF door. The gap in the fence behind you leads around to the front lot.'+(S.civ?'\nYou\'re in street clothes: Unit 07 is off limits until you change back.':''),'Staff Parking');
@@ -451,7 +474,7 @@ function doLook(rest,k){
   const o=OBJ[k];
   if(k==='pruitt')return say(S.metPruitt?'Officer Wade Pruitt. Night shift, eight years in, sleeves rolled, hair like he styled it with a stun gun. His coffee is going cold and he hasn\'t noticed.':'A blond officer, built like a vending machine, sipping coffee by your cruiser. His name tag says PRUITT. He looks like a man who just finished a long night.',hisName());
   if(k==='woman')return say(S.metRachel?'Rachel Marsh. Early thirties, red hair pulled loose by the wind, jean jacket over a work blouse. She hasn\'t slept.':'A woman in her thirties with long red hair and a jean jacket, pacing between the cars. She keeps checking the station doors like she\'s working up the nerve.',herName());
-  if(o.inv){const ik=invKey[k];if(!has(ik))return noSuch(rest);if(k==='wallet')award('readwallet',1);return say(o.look)}
+  if(o.inv){const ik=invKey[k];if(!has(ik))return noSuch(rest);if(k==='wallet')award('readwallet',1);if(k==='bnote')award('note',1);return say(o.look)}
   if(k==='ac_signal')return parse('look at signal');
   if(k==='ac_road')return lookBoth();
   if(k==='co_suit'||(k==='co_bag'&&/suitcase|tag/.test(rest)))return needNear('co_suit',()=>{say('A navy hard-shell suitcase, alone on the belt. The luggage tag reads: L. MARSH. FLT 212 TO RENO, 10:40 PM.'+(missionOn()?'\nLeon Marsh. The missing man was booked out of town tonight, and he never checked his bag. Somebody needs to hear about this.':'\nThe name means nothing to you. Yet.'));if(missionOn())award('suitcase',2)});
@@ -610,8 +633,9 @@ function doChange(s){
 }
 function lockerRoom(){
   if(has('flashlight'))return say('Locker 31. Just a spare shirt and the smell of old Brut. You already took what you need.');
-  S.inv.push('flashlight','get-well card');award('locker',2);
-  say('You step into the locker room. Locker 31 still has your name on a strip of tape. Inside: your flashlight, your nightstick and a get-well card from the squad.\nYou clip on the flashlight and pocket the card. Your street clothes hang in there too: CHANGE CLOTHES any time.','Locker Room');
+  S.inv.push('beretta','ammunition','handcuffs','pepper spray','flashlight','medkit','get-well card','bloodstained note');award('locker',2);
+  say('You step into the locker room. Locker 31 still has your name on a strip of tape. Inside: your duty belt with the Beretta, two spare magazines and a box of ammunition, handcuffs, pepper spray, your flashlight and a first-aid kit. A get-well card from the squad is taped to the door.\nYou gear up and pocket the card. Your street clothes hang in there too: CHANGE CLOTHES any time.','Locker Room');
+  say('As you shut the locker, a folded scrap of paper flutters out of the vent slats. One corner is stained dark red. You take it.\n(Type INVENTORY and tap the note, or READ NOTE.)','Locker Room');
 }
 function goStairs(){
   P.dir='up';
@@ -652,6 +676,8 @@ function doGo(rest,k){
   walkTo(k);
 }
 function doOpen(rest,k){
+  if(k==='briefcase'&&has('briefcase'))return doLook(rest,k);
+  if(k==='bnote'&&has('bloodstained note'))return doLook(rest,k);
   if(k==='lockers')return needNear('lockers',lockerRoom);
   if(k==='briefing')return needNear('briefing',enterBriefing);
   if(k==='interviews')return needNear('interviews',()=>say('Locked. Only the Sergeant has the key to Interviews, and he isn\'t handing it to you tonight.'));
@@ -720,6 +746,14 @@ function doClose(rest,k){
   noSuch(rest);
 }
 function doUse(rest,k){
+  const inv=OBJ[k]&&OBJ[k].inv&&!has(invKey[k]);if(inv)return say('You don\'t have that.');
+  if(k==='phone')return say(scene==='lot'||scene==='staff'||scene==='apark'||scene==='across'?'You extend the antenna and dial home. It rings eleven times. Even your answering machine has given up on you.':'Two bars and an echo. You decide it can wait until you\'re outside.');
+  if(k==='medkit')return say('You\'re not hurt. Yet. You keep the kit handy.');
+  if(k==='spray')return say('Pepper spray is for a threat, not for practice. Nobody here qualifies. Not even Pruitt.');
+  if(k==='beretta'||k==='ammo')return say('Your Beretta stays holstered and loaded. Drawing it without cause is how rookies end up on the evening news.');
+  if(k==='cuffs')return say('You need someone to arrest first.');
+  if(k==='ccard')return say(scene==='aconc'?'You consider a ticket to anywhere. The counter is closed, which settles it.':'Nothing to buy here.');
+  if(k==='briefcase')return doLook('briefcase','briefcase');
   if(k==='ac_button')return pressButton();
   if(k==='co_esc')return needNear('co_esc',()=>say('You ride the escalator halfway down, see the CAR RENTAL counter is closed, and ride the other one back up. Very productive.'));
   if(k==='c_radio')return radioMenu();
@@ -733,6 +767,7 @@ function doUse(rest,k){
   noSuch(rest);
 }
 function doRead(rest,k){
+  if(k==='bnote')return doLook(rest,k);
   if(k==='wallet'||k==='notebook'||k==='photo'||k==='emblem')return doLook(rest,k);
   if(k==='cruiser'||/clipboard|log/.test(rest))return doSearch('cruiser','cruiser');
   if(k==='card'&&has('get-well card'))return doLook(rest,k);
@@ -759,7 +794,7 @@ function enterBriefing(){
   P.dir='up';
   if(!has('wallet')&&S.score<8&&!S.warned){S.warned=true;return say('Your hand is on the briefing room door... and you pause. The Sergeant always asks what you noticed on the way in. You haven\'t noticed much. Look around first?\n\n(Type ENTER BRIEFING ROOM again to go in anyway.)')}
   award('enter',5);
-  const tips=[];if(!S.got.has('lock'))tips.push('You left your Honda unlocked in staff parking.');if(!S.got.has('wallet'))tips.push('Something was hidden in the bushes.');if(!S.got.has('tire'))tips.push('The cruiser needed a check.');if(!S.got.has('rachel'))tips.push('The woman in the lot needed to talk.');if(!S.got.has('pruitt'))tips.push('Pruitt had last night\'s story.');else if(!S.got.has('cedar'))tips.push('Pruitt was on Cedar Ave last night. Ask him.');if(!S.got.has('showwallet')&&has('wallet'))tips.push('Rachel could have identified the wallet.');if(!S.got.has('quarter'))tips.push('Coffee money was close by.');if(!S.got.has('records'))tips.push('Doris in Records had the file.');if(!S.got.has('cedardrive'))tips.push('You never drove out to 412 Cedar.');if(!S.got.has('locker'))tips.push('Your locker had your gear.');if(!S.got.has('suitcase'))tips.push('Somebody left a suitcase at the airport.');if(!S.got.has('lookboth'))tips.push('At the airport crosswalk, look both ways.');
+  const tips=[];if(!S.got.has('lock'))tips.push('You left your Honda unlocked in staff parking.');if(!S.got.has('wallet'))tips.push('Something was hidden in the bushes.');if(!S.got.has('tire'))tips.push('The cruiser needed a check.');if(!S.got.has('rachel'))tips.push('The woman in the lot needed to talk.');if(!S.got.has('pruitt'))tips.push('Pruitt had last night\'s story.');else if(!S.got.has('cedar'))tips.push('Pruitt was on Cedar Ave last night. Ask him.');if(!S.got.has('showwallet')&&has('wallet'))tips.push('Rachel could have identified the wallet.');if(!S.got.has('quarter'))tips.push('Coffee money was close by.');if(!S.got.has('records'))tips.push('Doris in Records had the file.');if(!S.got.has('cedardrive'))tips.push('You never drove out to 412 Cedar.');if(!S.got.has('locker'))tips.push('Your locker had your gear.');else if(!S.got.has('note'))tips.push('You never read the note from your locker.');if(!S.got.has('suitcase'))tips.push('Somebody left a suitcase at the airport.');if(!S.got.has('lookboth'))tips.push('At the airport crosswalk, look both ways.');
   S.over=true;
   say(`You push through the briefing room doors. Rows of tired faces turn. The Sergeant stops mid-sentence.\n"${has('wallet')?'Is that a wallet? Marsh? Get in here, Officer. Now.':'You\'re late. Sit.'}"`,'Briefing Room');
   say(`End of Chapter 1.\nScore: ${S.score} of ${S.max}.\n${tips.length?'Missed: '+tips.join(' '):'A perfect start. By the book.'}\n\nChapter 2, The Briefing, is coming soon.`,'Scene Complete');
@@ -771,7 +806,7 @@ function help(){
 /* ---------- autocomplete ---------- */
 function vocab(){
   const base=['look around','inventory','help','score','go left','go right','go up','go down'];
-  if(has('wallet'))base.push('look at wallet');if(has('photo'))base.push('look at photo');if(has('flashlight'))base.push('look at flashlight');if(has('get-well card'))base.push('read card');
+  if(has('wallet'))base.push('look at wallet');if(has('bloodstained note'))base.push('read note');base.push('use cellphone','open briefcase');if(has('photo'))base.push('look at photo');if(has('flashlight'))base.push('look at flashlight');if(has('get-well card'))base.push('read card');
   const objs=()=>{for(const k in OBJ){const o=OBJ[k];if(o.inv||o.npc||o.scene!==scene)continue;base.push('look at '+o.name);if(o.at)base.push('go to '+o.name)}};
   const dn=['drive to airport','drive to the anchor bar','drive home','drive to station'];if(missionOn())dn.unshift('drive to 412 cedar ave');
   if(scene==='cruiser07'){base.push('use radio','use computer','look at clipboard','get out','park car',...dn);return [...new Set(base)]}
@@ -1289,6 +1324,28 @@ function parkCar(){
   say('You leave the drop-off lane and nose '+(scene==='cruiser07'?'Unit 07':'the Honda')+' into short-term parking, Lot B. The terminal is across the access road. GET OUT and walk to the crosswalk.');
 }
 
+/* ---------- inventory panel ---------- */
+const ICON=['handcuffs','beretta','bloodstained note','pepper spray','cellphone','briefcase','ammunition','credit card','medkit','badge','car keys','notebook','wallet','photo','flashlight','get-well card','quarter'];
+const INVK=Object.fromEntries(Object.entries(invKey).map(([k,v])=>[v,k]));
+const SLOT=[530,765,1000,1235,1470],SROW=[298,535];
+let invPage=0,invSel=null;
+function openInv(){invPage=0;invSel=null;renderInv();$('inv').hidden=false;cmd.blur();sugg.classList.remove('on')}
+function closeInv(){$('inv').hidden=true;if(fine)cmd.focus({preventScroll:true})}
+function renderInv(){
+  const pages=Math.max(1,Math.ceil(S.inv.length/10));invPage=Math.min(invPage,pages-1);
+  const items=S.inv.slice(invPage*10,invPage*10+10);
+  $('islots').innerHTML=[...Array(10)].map((_,i)=>{const it=items[i],x=SLOT[i%5]/1774*100,y=SROW[Math.floor(i/5)]/887*100;
+    const st=`left:${x}%;top:${y}%`;if(!it)return `<button style="${st}" disabled aria-hidden="true"></button>`;
+    const n=ICON.indexOf(it);return `<button style="${st}" data-it="${esc(it)}" class="${it===invSel?'sel':''}" aria-label="${esc(it)}"><i style="background-position:${n/(ICON.length-1)*100}% 0"></i></button>`}).join('');
+  $('ipg').innerHTML=pages>1?`<button data-pg="-1" ${invPage?'':'disabled'}>◀</button><span>Page ${invPage+1} of ${pages}</span><button data-pg="1" ${invPage<pages-1?'':'disabled'}>▶</button>`:'';
+  const k=invSel&&INVK[invSel],o=k&&OBJ[k];
+  $('iinfo').innerHTML=o?`<b>${esc(invSel.replace(/\b\w/g,c=>c.toUpperCase()))}</b>${esc(o.look)}`:`<b>${S.inv.length} item${S.inv.length===1?'':'s'}</b>Tap an item to examine it. Type USE, READ or OPEN with an item's name to use it.`;
+}
+$('islots').addEventListener('click',e=>{const b=e.target.closest('button[data-it]');if(!b)return;invSel=b.dataset.it;const k=INVK[invSel];if(k==='bnote')award('note',1);if(k==='wallet')award('readwallet',1);renderInv()});
+$('ipg').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b)return;invPage+=+b.dataset.pg;invSel=null;renderInv()});
+$('ix').addEventListener('click',closeInv);
+$('inv').addEventListener('click',e=>{if(e.target.id==='inv')closeInv()});
+document.addEventListener('keydown',e=>{if(!$('inv').hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();closeInv()}},true);
 function boot(){
   requestAnimationFrame(step);
 }
