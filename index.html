@@ -106,7 +106,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #inv .ibox>img{width:100%;height:100%;display:block;image-rendering:pixelated}
 #islots button{position:absolute;width:11.95%;height:23.9%;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6%}
 #islots button.sel{box-shadow:0 0 0 3px #f6d36a inset,0 0 14px #f6d36a88}
-#islots i{display:block;width:78%;height:78%;background:url(assets/items.png) no-repeat;background-size:2000% 100%;image-rendering:pixelated}
+#islots i{display:block;width:78%;height:78%;background:url(assets/items.png) no-repeat;background-size:2100% 100%;image-rendering:pixelated}
 #ix{position:absolute;left:88.6%;top:13.2%;width:6.2%;height:12.2%;border:0;background:none;cursor:pointer}
 #iinfo{width:min(96vw,760px);min-height:5.2em;font:500 clamp(16px,2.2vh,20px)/1.3 "Pixelify Sans",monospace;color:#f7ecc9;background:#3a2a22;border:3px solid #c9963a;box-shadow:0 0 0 3px #1b1a2e;padding:10px 14px}
 #iinfo b{display:block;font-weight:700;color:#f6d36a;font-size:1.1em;margin-bottom:2px}
@@ -117,7 +117,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </head>
 <body>
 <div id="game">
-  <div id="top"><b id="score">Score: 0 of 62</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
+  <div id="top"><b id="score">Score: 0 of 76</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
   <div id="stage"><canvas id="cv" width="941" height="1672"></canvas><div id="pts"></div><div id="fade"></div><div id="banner" aria-live="polite"></div>
     <div id="dlg" role="dialog" aria-live="polite" aria-labelledby="dh"><div class="frame st"><div class="panel st"><h2 id="dh"></h2><div id="db"></div><div id="opts" hidden></div><div class="btns"><button class="btn pri st" id="bPri" type="button">OK</button><button class="btn sec st" id="bSec" type="button">Skip</button></div></div></div></div>
   </div>
@@ -147,7 +147,7 @@ const fine=matchMedia('(pointer:fine)').matches;
 
 /* ---------- assets ---------- */
 const IMG={};
-const files={yard:'assets/bg_yard.jpg',ypatch:'assets/yard_patch.png',apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
+const files={agate:'assets/bg_agate.jpg',abridge:'assets/bg_abridge.jpg',abFg:'assets/fg_abridge.png',cabin:'assets/bg_cabin.jpg',paxL:'assets/pax_l.png',paxR:'assets/pax_r.png',pose:'assets/civ_poses.png',hij:'assets/hijacker.png',att:'assets/attendant.png',yard:'assets/bg_yard.jpg',ypatch:'assets/yard_patch.png',apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
 let loaded=0;const total=Object.keys(files).length;
 for(const k in files){const i=new Image();i.onload=()=>{if(++loaded===total)boot()};i.src=files[k];IMG[k]=i}
 // walk atlases: cell size, content height, foot offset from cell bottom, row per direction
@@ -157,7 +157,7 @@ const PRU={cw:133,ch:210,body:198,foot:6,rows:{down:0,left:1,right:2,up:3,downle
 const GIRL={cw:128,ch:205,body:193,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
 
 /* ---------- state ---------- */
-const S={score:0,max:62,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook','cellphone','credit card','briefcase'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
+const S={score:0,max:76,parked:false,dead:false,lastCar:'honda',civ:false,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook','cellphone','credit card','briefcase'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
 const P={x:470,y:1470,dir:'up',moving:false,dist:0,path:[],onArrive:null};
 const R={x:420,y:1300,dir:'right',moving:false,dist:0,path:[],wait:2,hold:false,speed:110,stride:15,img:'girl',meta:GIRL,size:0.9,
   pts:[[250,1300],[380,1250],[520,1265],[470,1370],[320,1370],[560,1330]]};   // Rachel Marsh
@@ -187,6 +187,9 @@ const SC={
   across:{bg:'across',label:()=>P.y<958?'Terminal Curb':P.y<1430?'Crosswalk':'Crosswalk',scale:y=>0.49+(y-880)/680*0.37,via:[],walk:(x,y)=>y>=870&&y<=1650&&x>=40&&x<=900},
   aconc:{bg:'aconc',label:()=>'Concourse',scale:y=>0.41+(y-1050)/600*0.41,via:[[560,1250]],walk:(x,y)=>{if(y<1050||y>1650||x<60||x>880)return false;if(x>590&&y<1170)return false;return true}},
   yard:{bg:'yard',label:()=>'Pier 7 Yard',scale:y=>0.58+(y-930)/700*0.32,via:[[600,1330],[640,980]],walk:(x,y)=>{if(y<950||y>1650||x<135||x>925)return false;if(x>690&&y>995&&y<1262)return false;return true}},
+  agate:{bg:'agate',label:()=>'Gate 04',scale:y=>0.64+(y-1030)/620*0.34,via:[[620,1150]],walk:(x,y)=>{if(x>=625&&x<=840&&y>=1025&&y<1085)return true;if(y<1080||y>1650||x<30||x>920)return false;return !inPoly(x,y,ROPE)}},
+  abridge:{bg:'abridge',fg:'abFg',label:()=>'Jet Bridge',scale:()=>0.37,via:[],walk:(x,y)=>y>=930&&y<=950&&x>=390&&x<=935},
+  cabin:{bg:'cabin',label:()=>F.phase==='board'?'Flight 212':F.phase==='seated'?'Seat 14C':F.phase==='landed'?'Flight 212':'In Flight',scale:y=>cabinH(y)/487,via:[],walk:(x,y)=>{if(y<470||y>1440)return false;const c=270+(1200-y)*0.7;if(Math.abs(x-c)<42)return true;return y>1250&&x>50&&x<c+40}},
   hall:{bg:'hall',label:()=>'Main Hallway',scale:y=>0.43+(y-920)/730*0.37,via:[[440,1010],[420,1460],[300,1230],[520,935],[720,930]],
     walk:(x,y)=>{if(y<925||y>1650||x<25||x>915)return false;return !inPoly(x,y,STAIRS)&&!inPoly(x+16,y,STAIRS)&&!inPoly(x,y-12,STAIRS)}},
 };
@@ -314,10 +317,33 @@ Object.assign(OBJ,{
   y_body:{scene:'yard',name:'body',w:['body','corpse','dead man','victim','man','dead body','trunk'],at:[760,975],look:''},
   ykr:{name:'key ring',w:['key ring','keyring','fob','leather fob','lucchese keys'],inv:true,look:'A GM key ring on a leather fob stamped LUCKY\'S PAWN. Bagged and tagged.'},
   ymanifest:{name:'manifest',w:['manifest','shipping manifest','torn manifest','papers'],inv:true,look:'A torn shipping manifest: CONTAINER HFLU 40127, PIER 7, SAILS 23:00. CONSIGNEE: V. KRAUS. CONTENTS: "AUTO PARTS, 1 VEHICLE (CHEV.)". Kraus drives a brown Nova.'},
+  bpass:{name:'boarding pass',w:['boarding pass','ticket','pass','plane ticket'],inv:true,look:'WILLIAMS AIR. FLIGHT 212 TO RENO. SEAT 14C. GATE 04. DEPARTS 10:40 PM.'},
   ygloves:{name:'latex gloves',w:['gloves','latex gloves','glove'],inv:true,look:'Thin latex gloves. They smell like a dentist\'s office.'},
 });
-const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}},apark:{from:{across:[260,1600,'right'],honda:[600,1630,'left'],cruiser07:[600,1630,'left']}},across:{from:{apark:[470,1590,'up'],aconc:[470,895,'down']}},aconc:{from:{across:[470,1600,'up']}},yard:{from:{cruiser07:[330,990,'down']}}};
-const invKey={ykr:'key ring',ymanifest:'manifest',ygloves:'latex gloves',cuffs:'handcuffs',beretta:'beretta',bnote:'bloodstained note',spray:'pepper spray',phone:'cellphone',briefcase:'briefcase',ammo:'ammunition',ccard:'credit card',medkit:'medkit',flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
+Object.assign(OBJ,{
+  g_door:{scene:'agate',name:'gate 04',w:['gate','gate 04','gate 4','jet bridge','jetway','door','doors','boarding door','plane','flight','flight 212','boarding'],at:[730,1060],look:'GATE 04 glows over the open doors. The jet bridge runs straight out to Flight 212.'},
+  g_att:{scene:'agate',name:'gate agent',w:['agent','gate agent','attendant','flight attendant','woman','lady','stewardess','her'],at:[480,1160],look:'The gate agent in a teal Williams Air uniform, hair up in a bun, checking boarding passes with a tired smile.'},
+  g_desk:{scene:'agate',name:'desk',w:['desk','counter','computer','terminal','podium','scanner'],at:[430,1160],look:'The gate desk: a green-screen terminal and a boarding pass scanner with the Williams Air W on the front.'},
+  g_plane:{scene:'agate',name:'plane',w:['window','windows','airplane','jet','apron','tarmac','sky','runway'],at:null,look:'Through the big windows, the Flight 212 jet waits at the gate, navy and gold in the last of the sunset.'},
+  g_banner:{scene:'agate',name:'banner',w:['banner','sign','williams airport','flag','logo'],at:null,look:'A navy banner with the Williams Air W: WILLIAMS AIRPORT.'},
+  g_seats:{scene:'agate',name:'seats',w:['seats','seat','chairs','chair','bench'],at:null,look:'Empty gate seats. Everyone on Flight 212 is already aboard, except you.'},
+  g_rope:{scene:'agate',name:'rope line',w:['rope','ropes','stanchions','rope line','line','posts'],at:null,look:'Brass stanchions and a navy rope line, for a crowd that never showed.'},
+  g_back:{scene:'agate',name:'concourse',w:['concourse','back','checkpoint','security','exit','terminal'],at:[470,1640],exit:'aconc',look:'Back toward the checkpoint and the concourse.'},
+  b_door:{scene:'abridge',name:'plane door',w:['door','plane door','plane','airplane','cabin','aircraft','hatch','jet'],at:[400,940],exit:'cabin',look:'The plane\'s forward door stands open at the end of the bridge, warm light inside.'},
+  b_back:{scene:'abridge',name:'gate',w:['gate','back','terminal','gate 04','concourse'],at:[930,940],exit:'agate',look:'Back up the jet bridge to Gate 04.'},
+  b_view:{scene:'abridge',name:'view',w:['window','windows','tower','control tower','sky','sunset','tarmac','runway'],at:null,look:'Through the bridge windows: a wet apron reflecting the sunset, runway lights coming on, and the control tower against the hills.'},
+  c_seat:{scene:'cabin',name:'seat 14c',w:['seat','seat 14c','14c','my seat','empty seat','chair','row 14'],at:[505,858],look:'Seat 14C, the aisle seat, next to a lady in a mustard sweater.'},
+  c_att:{scene:'cabin',name:'flight attendant',w:['attendant','flight attendant','stewardess','woman','lady','her','crew'],at:[740,560],look:'The flight attendant in her teal Williams Air uniform.'},
+  c_hij:{scene:'cabin',name:'hijacker',w:['hijacker','man','gunman','guy','him','kraus','brown jacket','man in brown jacket','terrorist','suspect'],at:null,look:''},
+  c_pax:{scene:'cabin',name:'passengers',w:['passengers','people','passenger','lady','old lady','mustard','neighbor','crowd'],at:null,look:'A full flight: retirees, a kid in a ball cap, a woman in a headscarf, a man reading the in-flight magazine for the third time.'},
+  c_door:{scene:'cabin',name:'cockpit door',w:['cockpit','cockpit door','pilot','captain','front door'],at:null,look:'The cockpit door at the front, shut and locked.'},
+  c_win:{scene:'cabin',name:'window',w:['window','windows','clouds','outside','wing'],at:null,look:'Peach clouds slide past the windows.'},
+  c_exit:{scene:'cabin',name:'exit',w:['exit','way out','off plane','jet bridge','plane door','galley'],at:[200,1330],look:'The forward door and galley at the back of the view.'},
+});
+OBJ.co_tsa.look='The security checkpoint: a metal detector, an X-ray belt and rope lines. One bored guard is on duty. GO THROUGH SECURITY to reach the gates.';
+const ENTRY={lot:{from:{lobby:[500,1075,'down'],staff:[880,1230,'left']}},staff:{from:{lot:[470,1610,'up'],hall:[560,1300,'down'],cruiser07:[300,1320,'down'],honda:[640,1320,'down']}},cruiser07:{from:{}},honda:{from:{}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up'],staff:[70,1250,'right']}},apark:{from:{across:[260,1600,'right'],honda:[600,1630,'left'],cruiser07:[600,1630,'left']}},across:{from:{apark:[470,1590,'up'],aconc:[470,895,'down']}},aconc:{from:{across:[470,1600,'up']}},yard:{from:{cruiser07:[330,990,'down']}},agate:{from:{aconc:[470,1600,'up'],abridge:[730,1075,'down']}},abridge:{from:{agate:[925,940,'left'],cabin:[410,940,'right']}},cabin:{from:{abridge:[200,1330,'up']}}};
+ENTRY.aconc.from.agate=[400,1100,'down'];
+const invKey={bpass:'boarding pass',ykr:'key ring',ymanifest:'manifest',ygloves:'latex gloves',cuffs:'handcuffs',beretta:'beretta',bnote:'bloodstained note',spray:'pepper spray',phone:'cellphone',briefcase:'briefcase',ammo:'ammunition',ccard:'credit card',medkit:'medkit',flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
 
 function findObj(str){
   if(!str)return null;
@@ -415,6 +441,7 @@ function goScene(to){
     const e=(ENTRY[to].from[from])||[470,1600,'up'];P.x=e[0];P.y=e[1];P.dir=e[2];P.moving=false;S.crouched=false;S.inCar=SC[to].car?to:false;
     if(to==='apark'&&SC[from]&&SC[from].car)setTimeout(flyover,500);
     if(to==='across')resetCrossing();
+    if(to==='agate'&&from==='abridge'&&S.flightDone&&!S.flightEnd){S.flightEnd=true;setTimeout(()=>say('Detective Ruiz is waiting at Gate 04 with half the precinct. She takes Kraus off your hands and shakes her head at you.\n"Body in a trunk this afternoon, a hijacking tonight. Kessler, you were supposed to ease back in."\nMISSION COMPLETE: Flight 212.','Gate 04'),700)}
     f.classList.remove('on');
     if(!S.seen)S.seen=new Set();
     if(!S.seen.has(to)){S.seen.add(to);setTimeout(()=>parse('look'),450)}
@@ -448,6 +475,30 @@ function parse(raw){
     if(scene==='cruiser07'&&/^(use computer|use mdt|use terminal|computer|mdt|check computer|look at map)$/.test(s))return computerMenu();
     if(scene==='honda'&&/^(use radio|use stereo|play cassette|play music|turn on radio|play tape|music)$/.test(s))return say('You push the cassette in. Bob Seger, again. You let him sing. Type START CAR or DRIVE TO somewhere to get moving.');
   }
+  if(/^(use cellphone|use phone|call|answer phone|check phone|call hale|use cell phone)$/.test(s)&&S.civ&&!S.flightCall&&has('cellphone'))return flightCall();
+  if(/^(buy|purchase|get|pay for) (a |my )?(ticket|plane ticket|boarding pass|flight|ticket to reno|flight 212)/.test(s))return buyTicket();
+  if(scene==='aconc'&&/^(go through security|go through checkpoint|go to gate|go to gate 04|go to gates|go to checkpoint|enter checkpoint|pass security|walk through metal detector|go through metal detector|use checkpoint|go to security|show badge|show badge to guard|go to the gate)$/.test(s))return toGate();
+  if(scene==='agate'&&/^(board|board plane|board flight|board the plane|enter jet bridge|go to jet bridge|go through gate|enter gate|show boarding pass|give boarding pass|go to plane|enter plane|get on plane|go to gate 04|walk down jet bridge)$/.test(s))return boardPlane();
+  if(scene==='abridge'&&/^(board|board plane|enter plane|get on plane|go to plane|go in|enter|go to door|walk to plane|go left)$/.test(s))return exitVia('b_door');
+  if(scene==='cabin'){
+    if(/^(find seat|find my seat|go to seat|go to my seat|sit|sit down|take seat|take my seat|sit in seat|go to seat 14c|sit in 14c|sit in my seat|find seat 14c)$/.test(s))return F.phase==='board'?sitDown():say('Not now.');
+    if(/^(fasten seatbelt|fasten seat belt|buckle up|put on seatbelt|wait|sleep|relax|z|wait for takeoff)$/.test(s)&&(F.phase==='seated'||F.phase==='board'))return takeoff();
+    if(/^(get off|get off plane|get off the plane|leave|leave plane|exit plane|deplane|exit|go out)$/.test(s))return leavePlane();
+    if(F.phase==='hijack'){
+      if(/^(stand up|stand|get up)$/.test(s)&&F.step>0){if(!F.crouch)return say('You\'re already on your feet.');F.crouch=false;say('You rise out of your crouch.');return hijTurn(false)}
+      if(/^(get up|stand up|stand|sneak|sneak forward|sneak up aisle|move forward|go forward|creep forward|advance|move up|go up aisle|walk forward|sneak up|approach hijacker|sneak toward hijacker|move up aisle|go up|go to hijacker|sneak to hijacker|walk up aisle|creep|step forward|move closer|get closer|go upright)$/.test(s))return sneak();
+      if(/^(crouch|duck|hide|get down|crouch down|kneel|stay down|take cover|hide behind seat|duck down)$/.test(s))return crouchDown();
+      if(/^(wait|stay|stay still|stay seated|do nothing|hold still|freeze|watch|watch him|look at hijacker|z|hold)$/.test(s))return /look/.test(s)?say(hstate()==='looking'?'He\'s looking straight down the aisle.':hstate()==='turning'?'He\'s starting to turn around!':'His back is to the cabin. He\'s watching the attendant and the cockpit door.'):waitTurn();
+      if(/^(draw gun|draw beretta|draw weapon|aim|aim gun|aim beretta|pull gun|ready gun|take out gun|get gun|unholster|draw|aim at hijacker|point gun)/.test(s))return drawGun();
+      if(/^(shoot|fire|take down|take him down|take down hijacker|tackle|shoot hijacker|shoot him|disarm|grab him|grab gun|police|drop it|yell freeze|shout freeze|arrest|arrest him|stop him|attack|jump him|tackle hijacker|disarm hijacker|subdue)/.test(s))return takedown();
+      if(/^(talk to|negotiate|reason with|ask) (hijacker|him|man|kraus|gunman)/.test(s))return say('Not a chance. One wrong word and the attendant pays for it.');
+    }
+    if(/^(cuff|cuff him|handcuff|handcuff him|cuff hijacker|arrest|arrest him|use handcuffs|tie him up|cuff kraus|restrain him)/.test(s)&&F.phase==='down')return cuffHim();
+    if(/^(talk to|speak to) (attendant|flight attendant|stewardess|her)/.test(s))return F.phase==='board'?(award('f_att',1),say('"Welcome aboard Flight 212. 14C is halfway down on the left, sir." She leans in. "The captain knows who you are."','Flight Attendant')):F.phase==='hijack'?say('She\'s staring at you, terrified, not daring to speak.'):say('"Thank you," she whispers. "Thank you."','Flight Attendant');
+    if(/^(look|look around|l|where am i|describe)$/.test(s))return say(F.phase==='board'?'The cabin of Flight 212: two columns of teal seats, a full load of passengers and the cockpit door at the front. Your seat, 14C, is halfway down on the left.':F.phase==='hijack'?'The hijacker stands in the aisle near the cockpit door, gun on the attendant. Passengers sit frozen. '+(F.step?'You\'re '+['','out of your seat','halfway up the aisle','right behind him'][F.step]+'.':'You\'re in 14C.'):F.phase==='landed'?'Back on the ground at Williams. Kraus sits cuffed in the aisle. The passengers can\'t stop talking about you.':'Seat 14C, cruising altitude. Clouds slide past the windows.',F.phase==='hijack'?'Hijack!':'Flight 212');
+  }
+  if(scene==='agate'&&/^(look|look around|l|where am i|describe)$/.test(s))return say('Gate 04. Big windows look out on the Flight 212 jet, navy and gold at sunset. The jet bridge doors stand open under the GATE 04 sign. A gate agent waits at the desk, and a rope line guards an empty queue.'+(S.flightDone?'\nDetectives are walking Kraus up the jet bridge in handcuffs.':''),'Gate 04');
+  if(scene==='abridge'&&/^(look|look around|l|where am i|describe)$/.test(s))return say('The jet bridge, glass walls glowing amber. The plane\'s door is open at the far end.','Jet Bridge');
   if(scene==='yard'){
     if(/\b(cruiser|unit 07|07|patrol car|squad car)\b/.test(s)&&/^(search|open|look in|check|open trunk of)/.test(s))return walkTo('y_cruiser',()=>{S.inCarGloves=true;say('You pop Unit 07\'s trunk: flares, a traffic vest, crime scene tape and a box of latex gloves. You grab a pair.');});
     if(/gloves|^use medkit$|^open medkit$/.test(s))return gloves();
@@ -555,6 +606,8 @@ function doTake(rest,k){
   noSuch(rest);
 }
 function doTalk(rest,k){
+  if(k==='g_att')return needNear('g_att',()=>say(S.flightDone?'"You\'re the one who stopped him? Drinks are on Williams Air. Forever."':has('boarding pass')?'"Flight 212 to Reno, final boarding. Go right on down the jet bridge, sir."':'"Flight 212 is boarding. I\'ll need a boarding pass. The kiosks are back at bag drop."','Gate Agent'));
+  if(k==='c_att')return parse('talk to attendant');
   if(/about /.test(rest))return doAsk(rest,findObj(rest.split(' about ')[0]));
   if(k==='radio'||/dispatch|radio/.test(rest))return needNear('cruiser',radio);
   if(k==='records')return needNear('records',talkClerk);
@@ -686,6 +739,7 @@ function doChange(s){
     if(want===S.civ)return say(S.civ?'You\'re already in your street clothes.':'You\'re already in uniform.');
     S.civ=want;
     say(S.civ?'You swap the uniform for jeans and your denim jacket. You look like a guy who fixes motorcycles. Unit 07 is off limits like this, but your Honda isn\'t.':'Back into the blues. Badge on, belt cinched. Officer Kessler, reporting for duty.','Locker Room');
+    if(S.civ&&!S.flightCall)setTimeout(flightCall,300);
   });
 }
 function lockerRoom(){
@@ -875,6 +929,9 @@ function vocab(){
   if(scene==='cruiser07'){base.push('use radio','use computer','look at clipboard','get out','park car',...dn);return [...new Set(base)]}
   if(scene==='honda'){base.push('start car','play cassette','get out','park car',...dn);return [...new Set(base)]}
   if(scene==='staff'){base.push('get in unit 07','get in my honda','lock my honda','go back inside','go to front lot','look at sign');objs();return [...new Set(base)]}
+  if(scene==='agate'){base.push('talk to gate agent','board plane','look at plane','go back to concourse');objs();return [...new Set(base)]}
+  if(scene==='abridge'){base.push('board plane','go back to gate');objs();return [...new Set(base)]}
+  if(scene==='cabin'){base.push('find seat 14c','talk to flight attendant','fasten seatbelt','get up','sneak forward','crouch','wait','draw gun','take him down','cuff him','look at hijacker','get off plane');objs();return [...new Set(base)]}
   if(scene==='yard'){base.push('put on gloves','search cruiser','look at gate','look at green sedan','look at blood','look at taillight','take keys','read papers','take papers','search pallet','look at blue sedan','open trunk','look at body','search body','compare photo','call it in','tape off scene','get in cruiser');objs();return [...new Set(base)]}
   if(scene==='apark'){base.push('go to crosswalk','go back to car','look at plane','look at tower','look at sign');objs();return [...new Set(base)]}
   if(scene==='across'){base.push('look both ways','press button','wait for walk signal','cross street','enter airport','go back to parking','look at signal');objs();return [...new Set(base)]}
@@ -904,6 +961,10 @@ function contextual(){
   if(scene==='yard'){const o=[];if(!S.got.has('y_gate'))o.push('look at gate');if(!S.got.has('y_greencar'))o.push('look at green sedan');if(!S.gloves)o.push('put on gloves');if(!has('key ring'))o.push('take keys');if(!S.got.has('y_manifest'))o.push('read papers');if(has('key ring')&&!S.trunkOpen)o.push('open trunk');if(S.trunkOpen&&!S.victimId)o.push('search body');if(S.trunkOpen&&!S.yardDone)o.push('call it in');o.push('look around');return o.slice(0,6)}
   if(scene==='apark')return ['go to crosswalk','look around','look at plane','go back to car'];
   if(scene==='across')return P.y<958?['enter airport','look both ways','cross street','look around']:TR.phase==='dont'?['look both ways','press button','wait for walk signal','look around']:['look both ways','cross street','look at signal','look around'];
+  if(scene==='agate')return S.flightDone?['look around','talk to gate agent','go back to concourse']:['talk to gate agent','board plane','look at plane','look around'];
+  if(scene==='abridge')return ['board plane','look around','go back to gate'];
+  if(scene==='cabin'){if(F.phase==='board')return ['find seat 14c','talk to flight attendant','look around'];if(F.phase==='seated')return ['fasten seatbelt','look around','look at passengers'];if(F.phase==='hijack'){if(F.step===0)return ['get up','wait','look at hijacker'];const st=hstate();if(F.step>=3)return F.aim?['take him down','crouch']:['draw gun','take him down','crouch'];return st==='turning'?(F.crouch?['wait','look at hijacker']:['crouch','look at hijacker']):['sneak forward','crouch','wait','look at hijacker']}if(F.phase==='down')return ['cuff him'];if(F.phase==='landed')return ['get off plane','look around'];return ['look around']}
+  if(scene==='aconc'&&S.flightCall&&!S.flightDone)return has('boarding pass')?['go through security','look around']:['buy ticket','go through security','look around'];
   if(scene==='aconc')return [S.got.has('suitcase')?'look at checkpoint':'look at suitcase','look at information desk','use escalator','look around','go outside'];
   if((scene==='honda'||scene==='cruiser07')&&CARS[scene].at==='airport')return S.parked?['get out','drive home','look around']:['park car','drive home','look around'];
   if(scene==='honda')return ['start car','drive home','drive to the anchor bar','play cassette','get out'];
@@ -1014,7 +1075,7 @@ function step(ts){
   if(P.moving&&P.turn){P.dir=dir4(P.vx,P.vy);P.d8=dir8(P.vx,P.vy);P.turn=false}
   if(arrived&&P.onArrive){const f=P.onArrive;P.onArrive=null;f()}
   for(const k in NPC)npcAI(NPC[k],k,dt);
-  driveStep(dt);planeStep(dt);trafficStep(dt);
+  driveStep(dt);planeStep(dt);trafficStep(dt);flightStep(dt);
   $('sound').textContent=SC[scene].label();
   draw();requestAnimationFrame(step);
 }
@@ -1048,12 +1109,19 @@ function drawNpc(N){
 function draw(){
   if(inCarScene())return drawCarScene();
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  const shk=F.shake>0&&scene==='cabin';if(shk){cx.save();cx.translate(Math.round(Math.random()*6-3),Math.round(Math.random()*6-3))}
   cx.drawImage(IMG[SC[scene].bg],0,0,W,H);
   if(scene==='apark')drawPlane();
   if(scene==='across')drawCrossing();
   if(scene==='yard')drawYard();
-  const list=[{y:P.y,f:S.dead?drawDead:drawCop},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
+  if(scene==='cabin')cx.drawImage(IMG.paxL,0,0);
+  const list=[{y:P.y,f:S.dead&&scene!=='cabin'?drawDead:()=>{if(!(S.dead&&scene==='cabin')&&!drawSelfFlight())drawCop()}},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
+  drawGate(list);list.sort((a,b)=>a.y-b.y);
   for(const d of list)d.f();
+  if(scene==='cabin')cx.drawImage(IMG.paxR,0,0);
+  if(SC[scene].fg)cx.drawImage(IMG[SC[scene].fg],0,0,W,H);
+  if(F.flash>0){cx.fillStyle='rgba(255,240,200,.25)';cx.fillRect(0,0,W,H)}
+  if(shk)cx.restore();
 }
 
 /* ---------- cars & driving ---------- */
@@ -1085,7 +1153,7 @@ function destOptions(){
     if(k==='yard'&&(scene!=='cruiser07'||!S.yardDone))continue;
     if(k===car.at)continue;
     if(k==='mission'&&!missionOn())continue;
-    o.push({label:(k==='mission'?'Mission: ':'')+DEST[k].name,fn:()=>drive(k)});
+    o.push({label:(k==='mission'?'Mission: ':k==='airport'&&S.flightCall&&!S.flightDone?'MISSION: Flight 212, ':'')+DEST[k].name,fn:()=>drive(k)});
   }
   return o;
 }
@@ -1400,7 +1468,7 @@ function parkCar(){
 
 /* ---------- inventory panel ---------- */
 
-const ICON=['handcuffs','beretta','bloodstained note','pepper spray','cellphone','briefcase','ammunition','credit card','medkit','badge','car keys','notebook','wallet','photo','flashlight','get-well card','quarter','key ring','manifest','latex gloves'];
+const ICON=['handcuffs','beretta','bloodstained note','pepper spray','cellphone','briefcase','ammunition','credit card','medkit','badge','car keys','notebook','wallet','photo','flashlight','get-well card','quarter','key ring','manifest','latex gloves','boarding pass'];
 const INVK=Object.fromEntries(Object.entries(invKey).map(([k,v])=>[v,k]));
 const SLOT=[530,765,1000,1235,1470],SROW=[298,535];
 let invPage=0,invSel=null;
@@ -1497,6 +1565,176 @@ function readPapers(take){return needNear('y_papers',()=>{S.crouched=true;mark('
   if(take&&!has('manifest')){if(!S.gloves)return say('You read it where it lies: a torn shipping manifest. You\'d bag it, but not with bare hands. PUT ON GLOVES.');S.inv.push('manifest');}
   say('A torn shipping manifest, half under the pallets. CONTAINER HFLU 40127, PIER 7, SAILS 23:00. CONSIGNEE: V. KRAUS. CONTENTS: "AUTO PARTS, 1 VEHICLE (CHEV.)".\nVincent Kraus. The brown Nova is a Chevy. Somebody is shipping it out tonight.'+(take&&has('manifest')?'\nYou bag the manifest.':'\nMarker '+(S.marks.indexOf('manifest')+1)+'.'))})}
 function searchPallet(){return needNear('y_pallet',()=>{S.crouched=true;if(S.got.has('y_cutters'))return say('Just the bolt cutters you already marked.');mark('cutters');yardAward('cutters');say('You crouch and look under the pallets. Shoved deep in the gap: a pair of red-handled bolt cutters. That\'s how the padlock came off.\nYou leave them for the lab and set marker '+(S.marks.indexOf('cutters')+1)+'.')})}
+/* ---------- Mission: Flight 212 (plain clothes) ---------- */
+const POSE={cw:241,ch:342,ax:68}, HIJ={cw:225,ch:332,ax:135}, ATT={cw:149,ch:346,ax:78};
+const F={lookT:0,phase:'none',step:0,hi:0,crouch:false,aim:false,hijT:0,shake:0,down:false,flash:0};
+const HST=['away','away','turning','looking'];
+const hstate=()=>HST[F.hi];
+const SEAT=[372,890], STEPS=[[505,858],[562,778],[612,706],[670,620]], HIJPOS=[708,572], ATTPOS=[786,486];
+const ROPE=[[0,1060],[530,1060],[530,1115],[120,1320],[0,1320]];
+const gunshot=()=>{noise(.25,1.2,4000,200,.02);tone(90,0,.25,'sine',.25)};
+function drawCell(img,meta,frame,x,y,h,flip){
+  const k=h/meta.ch,w=meta.cw*k;
+  cx.save();cx.translate(Math.round(x),Math.round(y));if(flip)cx.scale(-1,1);
+  cx.drawImage(img,frame*meta.cw,0,meta.cw,meta.ch,Math.round(-meta.ax*k),Math.round(-h),Math.round(w),Math.round(h));cx.restore();
+}
+const cabinH=y=>(150+(y-600)*0.1);
+function flightCall(){
+  if(S.flightCall)return;S.flightCall=true;
+  say('Your cellphone buzzes in your jacket. Lieutenant Hale.\n"Kessler. You\'re in street clothes? Good. Don\'t ask me how, but we hear Kraus\'s people are putting a man on Flight 212 to Reno tonight. 10:40, Gate 04, Williams Airport. The air marshal called in sick, so you\'re it."','Cellphone');
+  say('"Buy a ticket like anybody else, keep your Beretta under that jacket, and keep your eyes open. The airline knows you\'re coming. Don\'t make me regret this."\nNEW MISSION: Drive your Honda to Williams Airport, buy a ticket and board Flight 212.','Cellphone');
+}
+function buyTicket(){
+  if(scene!=='aconc')return say(scene==='agate'?'You already have a boarding pass.':'Tickets are sold inside the airport concourse, at the BAG DROP kiosks.');
+  return needNear('co_bag',()=>{
+    if(has('boarding pass'))return say('You already have your boarding pass: Flight 212, seat 14C.');
+    if(!S.flightCall)return say('The kiosk offers you Flight 212 to Reno for $189. You have no reason to fly anywhere tonight, and the Sergeant would have a few words about it.');
+    if(!has('credit card'))return say('The kiosk only takes credit cards, and you don\'t have yours.');
+    choose('Ticket Kiosk','WILLIAMS AIR\nFLIGHT 212 TO RENO\nDEPARTS 10:40 PM, GATE 04\nONE WAY, COACH: $189.00',[{label:'Pay with credit card',fn:()=>{S.inv.push('boarding pass');award('f_ticket',2);say('The kiosk chews on your Visa for a long, nervous moment... APPROVED. It prints a boarding pass: FLT 212, SEAT 14C, GATE 04.\nNext stop: the security CHECKPOINT.','Ticket Kiosk')}}]);
+  });
+}
+function toGate(){
+  if(scene!=='aconc')return null;
+  return needNear('co_tsa',()=>{
+    if(!has('boarding pass'))return say('The guard at the checkpoint holds up a hand. "Boarding pass?" You don\'t have one. The kiosks at BAG DROP sell tickets.');
+    if(!S.civ)return say('In uniform you\'d stand out like a lighthouse, and Hale wants you undercover. Go back to the station and change into your street clothes.');
+    if(!has('beretta'))return say('Hale told you to carry your sidearm, and your Beretta is still in your locker at the station.');
+    award('f_badge',1);
+    say('The lone guard eyes the bulge under your denim jacket. You show him your badge and say Hale\'s name, quietly. He nods and waves you around the metal detector.\n"Gate 04 is boarding. Good luck, Officer."','Checkpoint');
+    onClose=()=>goScene('agate');
+  });
+}
+function boardPlane(){
+  if(scene!=='agate')return null;
+  if(F.phase==='landed'||S.flightDone)return say('Flight 212 isn\'t going anywhere tonight. It\'s a crime scene now.');
+  return walkTo('g_door',()=>{
+    if(!has('boarding pass'))return say('The gate agent steps in front of the door. "Boarding pass, sir?"');
+    award('f_board',1);
+    say('The gate agent scans your boarding pass. "Seat 14C. Enjoy your flight, Mr. Kessler." Her eyes flick to your jacket. She knows.','Gate 04');
+    onClose=()=>{F.phase='board';goScene('abridge')};
+  });
+}
+function sitDown(){
+  if(scene!=='cabin')return null;
+  if(F.phase!=='board')return say(F.step?'Not now.':'You\'re already in your seat.');
+  return walkTo('c_seat',()=>{
+    F.phase='seated';F.step=0;award('f_seat',2);
+    say('You squeeze into 14C, the aisle seat, next to a gray-haired lady in a mustard sweater. She offers you a butterscotch. You take it. Undercover work has its perks.\nCheck the cabin. Then FASTEN SEATBELT for takeoff.','Seat 14C');
+  });
+}
+function takeoff(){
+  if(F.phase!=='seated')return say(F.phase==='board'?'Find your seat first: 14C.':'Not now.');
+  F.phase='takeoff';F.shake=5.5;noise(5.5,.55,180,900,.6);banner('Flight 212: wheels up',3500);
+  setTimeout(()=>{
+    say('The engines roar, the cabin rattles, and Williams Airport drops away under the wing. The seatbelt sign dings off. Somewhere behind you, a baby gives the flight one star.','Flight 212');
+    onClose=hijackStart;
+  },5800);
+}
+function hijackStart(){
+  F.phase='hijack';F.hi=0;F.hijT=0;F.crouch=false;F.aim=false;F.step=0;
+  noise(.4,.4,800,300,.1);
+  say('A man in a brown leather jacket stands up in row 3, grabs the flight attendant by the arm and jams a pistol against her ribs.\n"NOBODY MOVE! Everybody stay in your seats! This plane goes where I say it goes!"','Hijack!');
+  say('Passengers freeze. The attendant\'s hands go up. He keeps his back to the cabin, watching her and the cockpit door, but every so often he turns to check the aisle.\nGET UP and SNEAK FORWARD when he isn\'t looking. CROUCH when he starts to turn. When you\'re right behind him, take him down.','Hijack!');
+}
+function stepTo(i){const [x,y]=STEPS[[0,0,2,3][i]];P.path=[[x,y]];P.onArrive=()=>{P.dir='up'}}
+function hijTurn(moved){
+  if(moved&&hstate()==='looking')return spotted();
+  F.hi=(F.hi+1)%4;const st=hstate();
+  if(st==='turning'){banner('He\'s starting to turn around!',2600);return say('The hijacker shifts his weight and starts to look back over his shoulder...','Careful');}
+  if(st==='looking'){
+    F.lookT=1.6;
+    if(F.step>0&&!F.crouch)return spotted();
+    F.hi=0;
+    if(F.step>0){award('f_hid',1);return say('He sweeps the gun down the aisle, eyes narrowed... and looks right past you, crouched behind the seatbacks. He turns back to the attendant.','Hidden');}
+    return say('He sweeps the gun across the cabin. You keep your eyes down like everyone else. He turns back to the attendant.');
+  }
+}
+function spotted(){
+  S.dead=true;P.path=[];F.aim=false;
+  setTimeout(()=>{gunshot();F.flash=.15;
+    setTimeout(()=>{onClose=retryHijack;say((S.moveDeath?'He catches the movement out of the corner of his eye and spins around.':'He spins around and sees you standing in the aisle.')+' "HERO!" He fires before you can clear your jacket.\nYou were spotted. Watch his shoulders. When he starts to turn, freeze: CROUCH if you\'re standing, and don\'t move until he turns back. You can creep forward while crouched.\n\nPress OK to try again from your seat.','You Have Died')},700)},300);
+}
+function retryHijack(){S.moveDeath=false;S.dead=false;F.step=0;F.hi=0;F.crouch=false;F.aim=false;P.x=STEPS[0][0];P.y=STEPS[0][1];renderSugg()}
+function sneak(){
+  if(F.phase!=='hijack')return null;
+  if(F.step>=3)return say('You\'re right behind him, close enough to smell his aftershave. TAKE HIM DOWN.');
+  const was=hstate();F.step++;stepTo(F.step);
+  if(was==='turning'){S.moveDeath=true;return spotted()}
+  if(F.step===1){F.crouch=false;say('You ease out of 14C into the aisle.')}
+  else if(F.step>=3)say((F.crouch?'Staying low, you':'You')+' reach the front row. He\'s an arm\'s length away, back to you. DRAW GUN and TAKE HIM DOWN.');
+  else say(F.crouch?'Staying low, you creep up the aisle past another row.':'You slip up the aisle past another row.');
+  return hijTurn(false);
+}
+function crouchDown(){
+  if(F.phase!=='hijack')return null;
+  if(F.step===0)return say('You\'re already low in your seat. You need to GET UP to do anything.');
+  F.crouch=true;F.aim=false;say('You drop into a crouch behind the seatbacks.');return hijTurn(false);
+}
+function waitTurn(){
+  if(F.phase!=='hijack')return null;
+  say(F.step?'You hold still in the aisle.':'You sit tight and watch him.');return hijTurn(false);
+}
+function drawGun(){
+  if(F.phase!=='hijack')return null;
+  if(!has('beretta'))return say('Your Beretta is back in your locker. Nice time to remember that.');
+  if(F.step===0)return say('Not from your seat: there are a dozen heads between you and him.');
+  F.aim=true;F.crouch=false;return say('You slide the Beretta out from under your jacket and bring it up in both hands.'+(hstate()==='looking'?'':''));
+}
+function takedown(){
+  if(F.phase!=='hijack')return null;
+  if(F.step<3)return say('Too far, with too many passengers in the line of fire. Get closer: SNEAK FORWARD.');
+  if(hstate()==='looking'&&!F.aim)return spotted();
+  if(!has('beretta'))return say('No gun. Just you, a butterscotch and a bad idea.');
+  F.aim=true;F.phase='down';gunshot();F.flash=.15;
+  setTimeout(()=>{F.down=true;award('f_takedown',5);
+    say('"POLICE! DROP IT!"\nHe spins, bringing his pistol around. You fire once. The round takes him high in the shoulder, and his gun clatters away into the galley. The attendant scrambles clear.\nFor a second the cabin is silent. Then 120 passengers start cheering.','Takedown');
+    say(has('handcuffs')?'He\'s down and groaning. CUFF HIM before he gets ideas.':'He\'s down and groaning. You have no handcuffs, so CUFF HIM with his own belt.');
+  },400);
+}
+function cuffHim(){
+  if(F.phase!=='down')return say(F.phase==='hijack'?'Deal with the gun first.':'There\'s no one to cuff.');
+  F.phase='landed';if(has('handcuffs'))award('f_cuff',2);
+  say((has('handcuffs')?'You roll him onto his stomach and snap the cuffs on.':'You loop his own belt around his wrists and cinch it tight. The academy would be proud. Sort of.')+' His wallet has a Nevada license: VINCENT KRAUS.\nKraus. The brown Nova, the manifest at Pier 7, Lucky\'s Pawn. He was running for Reno.','Kraus');
+  say('The captain comes on the intercom, voice shaking: "Ladies and gentlemen, we\'re returning to Williams Airport." Twenty minutes later the wheels touch down to applause.\nGET OFF THE PLANE when you\'re ready. Detectives are waiting at the gate.','Flight 212');
+}
+function leavePlane(){
+  if(scene!=='cabin')return null;
+  if(F.phase==='board')return walkTo('c_exit',()=>goScene('abridge'));
+  if(F.phase==='landed'){S.flightDone=true;return goScene('abridge')}
+  return say(F.phase==='seated'?'The door is closed. You\'re taxiing.':'You\'re thirty thousand feet up. There\'s nowhere to go.');
+}
+function flightStep(dt){
+  if(F.shake>0)F.shake-=dt;if(F.lookT>0)F.lookT-=dt;if(F.flash>0)F.flash-=dt;
+  if(F.phase==='hijack'||F.phase==='down')F.hijT+=dt;
+}
+function drawGate(list){
+  if(scene==='agate'&&!S.flightDone)list.push({y:1118,f:()=>drawCell(IMG.att,ATT,0,592,1118,scaleAt(1118)*487*0.93,false)});
+  if(scene!=='cabin')return;
+  const hf=F.phase==='hijack'||F.phase==='down'||F.phase==='landed';
+  if(F.phase!=='none'){ // flight attendant
+    const fr=hf&&!F.down?(Math.floor(F.hijT*1.2)%2?3:2):F.down?0:0;
+    const [ax,ay]=hf&&!F.down?[HIJPOS[0]+52,HIJPOS[1]-58]:ATTPOS;
+    list.push({y:ay,f:()=>drawCell(IMG.att,ATT,F.hijT<.8&&hf&&!F.down?1:fr,ax,ay,cabinH(ay)*1.25,false)});
+  }
+  if(hf){
+    const [hx,hy]=HIJPOS;
+    if(F.down)list.push({y:hy,f:()=>{cx.save();cx.translate(hx-40,hy-10);cx.rotate(-Math.PI/2);drawCell(IMG.hij,HIJ,0,0,0,cabinH(hy)*1.25,false);cx.restore()}});
+    else{const st=hstate(),look=F.lookT>0||st==='turning'||F.phase==='down';
+      const fr=F.hijT<.9?Math.min(3,Math.floor(F.hijT*4)):st==='turning'&&F.lookT<=0?1:3;
+      list.push({y:hy,f:()=>drawCell(IMG.hij,HIJ,fr,hx,hy,cabinH(hy)*1.25,!look)});}
+  }
+}
+function drawSelfFlight(){ // returns true if it drew the player
+  if(scene==='cabin'&&(F.phase==='seated'||F.phase==='takeoff'||(F.phase==='hijack'&&F.step===0))&&!P.moving){drawCell(IMG.pose,POSE,0,SEAT[0],SEAT[1],cabinH(SEAT[1])*1.05,false);return true}
+  if(scene==='cabin'&&!P.moving&&(F.phase==='hijack'||F.phase==='down'||F.phase==='landed')&&F.step>0){
+    if(F.crouch){const im=IMG.crouchc,h=cabinH(P.y)*0.72,k=h/im.height;cx.save();cx.translate(P.x,P.y);cx.drawImage(im,-im.width*k/2,-h,im.width*k,h);cx.restore();return true}
+    drawCell(IMG.pose,POSE,F.aim?2:1,P.x,P.y,cabinH(P.y),false);
+    if(F.flash>0){cx.fillStyle='rgba(255,230,140,.9)';cx.beginPath();cx.arc(P.x+cabinH(P.y)*.62,P.y-cabinH(P.y)*.8,14,0,7);cx.fill()}
+    return true;
+  }
+  return false;
+}
+
 function boot(){
   requestAnimationFrame(step);
 }
