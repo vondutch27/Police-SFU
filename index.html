@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Police SFU: The Rookie Years</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 90s cop adventure, deadpan narrator, dry humour, procedure matters.
+   IDEA: the game screen of an old parser adventure: status bar, scene, a prompt line.
+   PICTURE: the user's pixel-art station at dusk fills the frame; the officer walks it.
+   COLOUR and TYPE: dusk slate #24313d housing, Sierra-ish bone white bars, badge gold accent; VT323 + Press Start 2P.
+   LAYOUT: one portrait column: score/title bar, scene canvas, parser line. Dialogs float over the scene. */
+:root{color-scheme:dark;--bg:#151b22;--bar:#e9e4d6;--barink:#1b1f26;--gold:#e0a63a;--ink:#f3eee2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#2b3a48,#10151b 70%);color:var(--ink);font:22px/1.2 "VT323",monospace;overflow:hidden;display:flex;justify-content:center;align-items:center}
+#game{position:relative;height:100dvh;max-height:100dvh;aspect-ratio:941/1820;max-width:100vw;display:flex;flex-direction:column;background:#000;box-shadow:0 0 0 4px #0b0e12,0 20px 60px #000a}
+#top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bar);color:var(--barink);font:clamp(8px,1.6vh,12px)/1 "Press Start 2P",monospace;padding:clamp(6px,1.1vh,10px) 10px;border-bottom:3px solid #000}
+#top b{font-weight:400;white-space:nowrap}
+#title{text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{position:relative;flex:1;overflow:hidden;background:#000}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bot{flex:none;background:#000;padding:10px 12px calc(12px + env(safe-area-inset-bottom));position:relative}
+.pill{display:flex;align-items:center;gap:6px;width:100%;background:#212121;border:1px solid #3b3b3b;border-radius:999px;padding:4px 6px;box-shadow:inset 0 1px 0 #ffffff12,0 2px 10px #0008}
+.pill:focus-within{border-color:#555}
+.ib{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.ib:hover{background:#ffffff10}.ib:focus-visible{outline:2px solid #8fc0cc}
+.ib svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#cmd{flex:1;background:transparent;border:0;outline:0;color:#f2f2f2;font:400 clamp(17px,2.3vh,20px)/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;caret-color:#fff;padding:8px 2px;min-height:40px}
+#cmd::placeholder{color:#8b8b8b}#cmd:placeholder-shown{text-align:center}
+.inwrap{position:relative;flex:1;display:flex}
+.inwrap #cmd{position:relative;z-index:1}
+#ghost{position:absolute;inset:0;padding:8px 2px;font:400 clamp(17px,2.3vh,20px)/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;color:#6f6f6f;white-space:pre;overflow:hidden;display:flex;align-items:center;pointer-events:none}
+#ghost span{color:transparent}
+#sugg{display:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 2px 10px;scroll-snap-type:x proximity}
+#sugg::-webkit-scrollbar{display:none}
+#sugg.on{display:flex}
+#sugg button{flex:none;scroll-snap-align:start;font:500 15px/1 -apple-system,system-ui,sans-serif;color:#f1f1f1;background:#2b2b2b;border:1px solid #454545;border-radius:999px;padding:11px 15px;min-height:40px;cursor:pointer;white-space:nowrap}
+#sugg button:first-child{background:#3a3a3a;border-color:#5a5a5a}
+#sugg button:hover{background:#404040}
+#quick{position:absolute;left:12px;right:12px;bottom:calc(100% - 4px);display:none;flex-wrap:wrap;gap:8px;padding:10px;background:#212121;border:1px solid #3b3b3b;border-radius:18px;box-shadow:0 8px 24px #000a}
+#quick.on{display:flex}
+#quick button{font:500 15px system-ui,sans-serif;color:#eee;background:#2e2e2e;border:1px solid #444;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+#quick button:hover{background:#3a3a3a}
+/* response dialog: pixel panel */
+#dlg{--s:6px;position:absolute;left:5%;right:5%;top:10%;z-index:5;display:none;filter:drop-shadow(0 10px 0 #05081499) drop-shadow(0 0 24px #000a)}
+#dlg.on{display:block}
+.st{clip-path:polygon(0 calc(var(--s)*3),var(--s) calc(var(--s)*3),var(--s) var(--s),calc(var(--s)*3) var(--s),calc(var(--s)*3) 0,calc(100% - var(--s)*3) 0,calc(100% - var(--s)*3) var(--s),calc(100% - var(--s)) var(--s),calc(100% - var(--s)) calc(var(--s)*3),100% calc(var(--s)*3),100% calc(100% - var(--s)*3),calc(100% - var(--s)) calc(100% - var(--s)*3),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - var(--s)*3) calc(100% - var(--s)),calc(100% - var(--s)*3) 100%,calc(var(--s)*3) 100%,calc(var(--s)*3) calc(100% - var(--s)),var(--s) calc(100% - var(--s)),var(--s) calc(100% - var(--s)*3),0 calc(100% - var(--s)*3))}
+.frame{background:#8fc0cc;padding:6px}
+.panel{--s:5px;position:relative;background:#395c6a;padding:clamp(18px,3vh,28px) clamp(16px,4%,30px) clamp(16px,2.6vh,24px);text-align:center;max-height:64vh;overflow:auto;box-shadow:inset 0 0 0 3px #2f4e5b}
+.panel::before,.panel::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(#8fc0cc66 0 25%,#0000 0 50%) 0 0/8px 8px}
+.panel::before{-webkit-mask:linear-gradient(135deg,#000 0 34px,#0000 34px calc(100% - 34px),#000 calc(100% - 34px));mask:linear-gradient(135deg,#000 0 34px,#0000 34px calc(100% - 34px),#000 calc(100% - 34px))}
+.panel::after{-webkit-mask:linear-gradient(45deg,#000 0 34px,#0000 34px calc(100% - 34px),#000 calc(100% - 34px));mask:linear-gradient(45deg,#000 0 34px,#0000 34px calc(100% - 34px),#000 calc(100% - 34px))}
+#dh{margin:0 0 10px;font:700 clamp(24px,3.6vh,34px)/1.05 "Pixelify Sans",monospace;color:#f7ecc9;text-shadow:0 3px 0 #22404c;text-wrap:balance}
+#dh:empty{display:none}
+#db{font:500 clamp(18px,2.4vh,22px)/1.3 "Pixelify Sans",monospace;color:#f7ecc9}
+#db p{margin:0 0 10px;text-wrap:pretty}
+.btns{display:flex;justify-content:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.btn{--s:4px;min-width:min(42%,190px);min-height:48px;padding:8px 22px 12px;font:700 clamp(20px,2.8vh,26px)/1 "Pixelify Sans",monospace;color:#fff4d8;cursor:pointer;border:0}
+.btn.pri{background:linear-gradient(#f6c877 0 5px,#e08b30 5px calc(100% - 7px),#6e2a16 calc(100% - 7px));text-shadow:0 2px 0 #9a4b1c}
+.btn.sec{background:linear-gradient(#395c6a,#395c6a) padding-box,linear-gradient(#93c5d1 0 calc(100% - 7px),#22404c calc(100% - 7px)) border-box;border:4px solid transparent;border-bottom-width:7px}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px)}
+.btn:focus-visible{outline:3px solid #f7ecc9;outline-offset:3px}
+#pts{position:absolute;right:12px;top:8px;font:12px "Press Start 2P",monospace;color:var(--gold);text-shadow:2px 2px #000;opacity:0;transition:opacity .3s,transform .9s;pointer-events:none;z-index:4}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:3}#fade.on{opacity:1}
+#pts.on{opacity:1;transform:translateY(14px)}
+@media (prefers-reduced-motion:reduce){#pts{transition:none}}
+
+/* ---------- splash ---------- */
+#splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:linear-gradient(#09374a 0 30%,#2a2a36 70%,#3f3240);cursor:pointer;transition:opacity .9s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .art{--s:max(calc(100dvh / 2312),min(calc(100vw / 1024),calc(100dvh / 1536)));position:absolute;left:calc((100vw - 1024 * var(--s)) / 2);top:clamp(calc(100dvh - 2312 * var(--s)),calc((100dvh - 1536 * var(--s)) / 2 - 304 * var(--s)),0px);width:calc(1024 * var(--s));height:calc(2312 * var(--s));background:url(assets/splash_tall.jpg) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+@supports (image-rendering:pixelated){#splash .art{image-rendering:pixelated}}
+.glow{position:absolute;border-radius:50%;mix-blend-mode:screen;filter:blur(14px);opacity:0}
+.glow.r{left:8%;top:51%;width:24%;height:6.6%;background:radial-gradient(#ff3b3b,#ff000000 70%);animation:flashR 1.6s steps(1) infinite}
+.glow.b{left:28%;top:51.3%;width:20%;height:6.6%;background:radial-gradient(#3b7bff,#0050ff00 70%);animation:flashB 1.6s steps(1) infinite}
+.glow.rr{left:2%;top:70.3%;width:30%;height:8%;background:radial-gradient(#ff3b3b88,#ff000000 70%);animation:flashR 1.6s steps(1) infinite}
+.glow.br{left:30%;top:70.3%;width:26%;height:8%;background:radial-gradient(#3b7bff88,#0050ff00 70%);animation:flashB 1.6s steps(1) infinite}
+@keyframes flashR{0%,20%{opacity:.85}10%,30%,100%{opacity:.15}}
+@keyframes flashB{0%,45%{opacity:.15}50%,70%{opacity:.85}60%,80%{opacity:.25}100%{opacity:.15}}
+.sheen{position:absolute;left:0;right:0;top:69%;bottom:0;background:linear-gradient(100deg,#fff0 30%,#ffffff14 45%,#fff0 60%) -100% 0/200% 100% no-repeat;animation:ripple 5s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes ripple{to{background-position:200% 0}}
+#splash .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000002a 2px 3px);pointer-events:none}
+#splash .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#000a);pointer-events:none}
+#coin{position:absolute;left:0;right:0;bottom:calc(5% + env(safe-area-inset-bottom));z-index:2;text-align:center;font:clamp(14px,2.6vh,22px)/1 "Press Start 2P",monospace;color:#f6efd9;text-shadow:3px 3px 0 #000,0 0 14px #e0a63a99}
+#coin .ins{display:inline-block;padding:14px 18px;background:#0a1622cc;box-shadow:0 0 0 3px #000,0 0 24px #e0a63a55;border:3px solid #e0a63a;animation:blink 1.1s steps(1) infinite}
+#coin .cr{display:block;margin-top:14px;font-size:clamp(9px,1.4vh,12px);color:#e0a63a}
+#coin.go .ins{animation:blink .14s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheen{animation:none}.glow{animation-duration:4s}#coin .ins{animation:none}}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="top"><b id="score">Score: 0 of 35</b><span id="title">Police SFU: The Rookie Years</span><b id="sound">Lot</b></div>
+  <div id="stage"><canvas id="cv" width="941" height="1672"></canvas><div id="pts"></div><div id="fade"></div>
+    <div id="dlg" role="dialog" aria-live="polite" aria-labelledby="dh"><div class="frame st"><div class="panel st"><h2 id="dh"></h2><div id="db"></div><div class="btns"><button class="btn pri st" id="bPri" type="button">OK</button><button class="btn sec st" id="bSec" type="button">Skip</button></div></div></div></div>
+  </div>
+  <div id="bot">
+    <div id="sugg" role="listbox" aria-label="Suggestions"></div>
+    <div id="quick" role="menu"><button data-run="look">Look around</button><button data-fill="look at ">Look at…</button><button data-fill="talk to ">Talk to…</button><button data-fill="search ">Search…</button><button data-fill="open ">Open…</button><button data-fill="take ">Take…</button><button data-run="inventory">Inventory</button><button data-run="help">Help</button></div>
+    <form class="pill" id="form" autocomplete="off">
+      <button class="ib" type="button" id="plus" aria-label="Quick commands" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+      <div class="inwrap"><div id="ghost" aria-hidden="true"></div><input id="cmd" placeholder="Type a command" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Type a command" role="combobox" aria-autocomplete="list" aria-controls="sugg"></div>
+      <button class="ib" type="submit" id="send" aria-label="Send command"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+    </form>
+  </div>
+</div>
+  <div id="splash" role="button" tabindex="0" aria-label="Insert coin to start">
+    <div class="art"><i class="glow r"></i><i class="glow b"></i><i class="glow rr"></i><i class="glow br"></i><i class="sheen"></i></div>
+    
+    <div id="coin"><span class="ins">INSERT COIN</span><span class="cr" id="credit">CREDIT 0</span></div>
+  </div>
+<script>
+{
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const cmd=$('cmd'),dlg=$('dlg'),sugg=$('sugg'),ghost=$('ghost');
+const W=941,H=1672;
+const fine=matchMedia('(pointer:fine)').matches;
+
+/* ---------- assets ---------- */
+const IMG={};
+const files={bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
+let loaded=0;const total=Object.keys(files).length;
+for(const k in files){const i=new Image();i.onload=()=>{if(++loaded===total)boot()};i.src=files[k];IMG[k]=i}
+// walk atlases: cell size, content height, foot offset from cell bottom, row per direction
+const COP={cw:171,ch:297,body:285,foot:6,rows:{down:0,left:1,right:2,up:3}};
+const PRU={cw:133,ch:210,body:198,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
+const GIRL={cw:128,ch:205,body:193,foot:6,rows:{down:0,left:1,right:2,up:3,downleft:4,downright:5,upleft:6,upright:7}};
+
+/* ---------- state ---------- */
+const S={score:0,max:35,metPruitt:false,got:new Set(),inv:['badge','car keys','notebook'],carLocked:false,crouched:false,over:false,inCar:false,lookedCruiser:false,metRachel:false};
+const P={x:470,y:1470,dir:'up',moving:false,dist:0,path:[],onArrive:null};
+const R={x:420,y:1300,dir:'right',moving:false,dist:0,path:[],wait:2,hold:false,speed:110,stride:15,img:'girl',meta:GIRL,size:0.9,
+  pts:[[250,1300],[380,1250],[520,1265],[470,1370],[320,1370],[560,1330]]};   // Rachel Marsh
+const Q={x:700,y:1250,dir:'left',moving:false,dist:0,path:[],wait:4,hold:false,speed:95,stride:14,img:'pru',meta:PRU,size:1.0,
+  pts:[[640,1230],[745,1235],[710,1285],[615,1270]]};                          // Officer Wade Pruitt
+let NPC={woman:R,pruitt:Q};
+let scene='lot';
+
+/* ---------- world: walkable area (feet positions) ---------- */
+function walkLot(x,y){
+  if(y<1052||y>1650||x<28||x>913)return false;
+  if(y<1165&&(x<405||x>595))return false;          // cars & building
+  if(y>1290&&(x<170||x>772))return false;          // chain-link fences
+  return true;
+}
+function inPoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+const STAIRS=[[455,1345],[530,1085],[740,940],[941,935],[941,1425],[900,1420]];
+const SC={
+  lot:{bg:'bg',label:()=>P.y<1165?'Walkway':'Lot',walk:walkLot,scale:y=>0.38+(y-1050)/600*0.22,via:[]},
+  lobby:{bg:'lobby',label:()=>'Lobby',scale:y=>0.27+(y-935)/715*0.48,via:[[470,1150],[300,1010],[520,1110]],
+    walk:(x,y)=>{if(y<935||y>1650||x<30||x>910)return false;if(y<1045&&x<160-(y-965)*2)return false;if(y<945&&(x<195||x>545))return false;if(y<1015&&x>548)return false;if(y<1095&&x>640)return false;return true}},
+  hall:{bg:'hall',label:()=>'Main Hallway',scale:y=>0.43+(y-920)/730*0.37,via:[[440,1010],[420,1460],[300,1230],[520,935],[720,930]],
+    walk:(x,y)=>{if(y<925||y>1650||x<25||x>915)return false;return !inPoly(x,y,STAIRS)&&!inPoly(x+16,y,STAIRS)&&!inPoly(x,y-12,STAIRS)}},
+};
+const walkable=(x,y)=>SC[scene].walk(x,y);
+const scaleAt=y=>SC[scene].scale(y);           // perspective per scene
+const LANE=1205;
+
+/* objects: name, synonyms, where the player stands to use it, descriptions */
+const OBJ={
+  pruitt:{name:'officer',w:['officer','pruitt','officer pruitt','wade','wade pruitt','blonde','blond','blonde cop','blond cop','other officer','cop','policeman','man','guy','him','partner','blonde officer','blond officer','guy in blue','guy in blue hat','partner'],npc:true,look:''},
+  woman:{name:'woman',w:['woman','lady','redhead','red head','girl','rachel','rachel marsh','ms marsh','miss marsh','sister','civilian','person','her','red-haired woman','woman in jean jacket'],npc:true,look:''},
+  station:{name:'station',w:['station','building','precinct','police station','brick building','headquarters','hq'],at:[500,1100],look:'Precinct 9. Red brick, flat roof, an air conditioner that has rattled since 1981. Home sweet home.'},
+  door:{name:'door',w:['door','doors','entrance','front door','glass door','glass doors'],at:[500,1062],look:'Double glass doors, lit warm from inside. Someone has already made coffee. Probably bad coffee.'},
+  sedan:{name:'sedan',w:['sedan','my car','your car','car','blue car','own car','personal car','auto','vehicle'],at:[300,1185],look:'Your personal car: a tired blue sedan with 140,000 miles and one working cassette deck.'},
+  cruiser:{name:'cruiser',w:['cruiser','patrol car','police car','squad car','cop car','unit','black and white','white car'],at:[670,1185],look:'Unit 9-Adam-14, your assigned patrol car. Light bar, push bumper, a coffee ring on the dash.'},
+  tires:{name:'cruiser tires',w:['tire','tires','wheel','wheels','tyre','tyres'],at:[670,1185],look:'Which car? Try LOOK AT CRUISER TIRES or LOOK AT SEDAN TIRES.'},
+  radio:{name:'radio',w:['radio','dispatch','dispatcher','mic','microphone','police radio'],at:[670,1185],look:'The cruiser radio, mounted under the dash. You can reach Dispatch from here.'},
+  tree:{name:'tree',w:['tree','oak','leaves','branch','branches'],at:[230,1240],look:'A big shade tree, leaves just turning gold. The Sergeant parks under it in summer and pretends it is coincidence.'},
+  bushes:{name:'bushes',w:['bush','bushes','shrub','shrubs','hedge','hedges','plants','planter'],at:[440,1075],look:'Round shrubs along the front of the building. Something pale is caught in the branches near the walkway.'},
+  windows:{name:'windows',w:['window','windows','blinds','glass'],at:[440,1100],look:'The blinds are half down. Inside you can make out filing cabinets and a calendar still on last month.'},
+  emblem:{name:'shield',w:['emblem','shield','badge sign','crest','logo','pillar','sign'],at:[560,1070],look:'A bronze shield set into the pillar. Someone has polished just the top half.'},
+  fence:{name:'fence',w:['fence','fences','gate','chain link','chain-link','post','posts','exit'],at:[470,1450],look:'Chain-link fence posts mark the lot entrance. The gate was swung open years ago and never closed.'},
+  lot:{name:'lot',w:['lot','parking lot','asphalt','ground','pavement','parking','lines','middle','center'],at:[470,1330],look:'Cracked asphalt, faded yellow lines, and a few oil stains with stories to tell.'},
+  ac:{name:'air conditioner',w:['air conditioner','ac','a/c','vent','unit on roof','hvac'],at:null,look:'The rooftop air conditioner. It rattles like a can of bolts and cools like a candle.'},
+  antenna:{name:'antenna',w:['antenna','pole','tower','aerial','power pole'],at:null,look:'The radio antenna on the roof. On a clear day Dispatch can hear you all the way to the county line.'},
+  sky:{name:'sky',w:['sky','clouds','cloud','stars','sun','evening'],at:null,look:'Dusk. The clouds are lit peach and gold. Your shift starts in ten minutes.'},
+  lights:{name:'light bar',w:['lights','light bar','lightbar','siren'],at:[670,1185],look:'Red and blue light bar. You are not going to flip it on in the lot. Again.'},
+  wallet:{name:'wallet',w:['wallet','billfold'],inv:true,look:'A brown leather wallet. The driver\'s license inside reads LEON MARSH, 412 Cedar Ave. Eleven dollars and a pawn ticket.'},
+  photo:{name:'photo',w:['photo','photograph','picture'],inv:true,look:'A snapshot of Leon Marsh at a ballgame: thin, grinning, Harbor Falls Gulls cap. On the back, in pen: "Leon, 33".'},
+  quarter:{name:'quarter',w:['quarter','coin','money','change'],inv:true,look:'A 1979 quarter. Exactly the price of the vending machine coffee.'},
+  keys:{name:'keys',w:['keys','car keys','key'],inv:true,look:'Your car keys, on a ring with a tiny plastic softball.'},
+  badgeI:{name:'badge',w:['badge','my badge','shield badge'],inv:true,look:'Badge #3017. You polished it last night. Twice.'},
+  notebook:{name:'notebook',w:['notebook','notepad','note book','pad'],inv:true,look:'Your pocket notebook. First page: "Day 1 back. Do it by the book."'},
+};
+for(const k in OBJ)if(!OBJ[k].inv&&!OBJ[k].scene)OBJ[k].scene='lot';
+OBJ.door.exit='lobby';OBJ.station.exit='lobby';
+Object.assign(OBJ,{
+  plaque:{scene:'lobby',name:'police shield',w:['shield','police shield','plaque','sign','emblem','police sign','logo','star','badge sign'],at:[230,1080],look:'A big enamel shield on the wall: POLICE, a gold star, laurel branches. Underneath, a brass plate: HARBOR FALLS P.D. PRECINCT 9, EST. 1954.'},
+  panels:{scene:'lobby',name:'wood paneling',w:['wall','panels','paneling','panelling','wood','wood wall','wood panels','memorial','memorial wall','plates'],at:[200,1170],look:'Oak paneling, warm in the sunset. Brass plates honor officers lost in the line of duty. You read every name. You always do.'},
+  rwin:{scene:'lobby',name:'records windows',w:['records','records window','records windows','window','windows','counter','records counter','public window'],at:[400,965],look:'The public Records windows, dark for the night. A sign taped to the glass: CLOSED AT 6 PM. AFTER HOURS, USE THE HALLWAY WINDOW.'},
+  chairs:{scene:'lobby',name:'chairs',w:['chairs','chair','bench','seats','seat','couch','lobby chairs'],at:[600,1135],look:'Two vinyl lobby chairs, the kind that sigh when you sit down. This is where Rachel waited since three a.m.'},
+  frontdoor:{scene:'lobby',name:'front door',w:['door','front door','doors','glass door','glass doors','vestibule','exit','outside','lot','parking lot','entrance','outdoors'],at:[515,1025],exit:'lot',look:'The glass vestibule. Through it, the parking lot glows orange in the last of the sun.'},
+  hallway:{scene:'lobby',name:'hallway',w:['hallway','hall','corridor','main area','back door','brown door','back','down hallway','down hall','main hallway','station'],at:[215,955],exit:'hall',look:'A plain brown door at the back of the lobby. It leads down the hallway to the main area of the station.'},
+  lskylight:{scene:'lobby',name:'skylights',w:['skylights','high windows','clerestory','ceiling','beams','lights','lamps','light'],at:null,look:'High clerestory windows full of peach-colored clouds. The pendant lamps have just clicked on.'},
+  lfloor:{scene:'lobby',name:'floor',w:['floor','tiles','tile','sunlight','ground'],at:null,look:'Slate-blue tile, freshly mopped. Long bars of sunset lie across it like caution tape.'},
+  briefing:{scene:'hall',name:'briefing room',w:['briefing','briefing room','briefing door','double doors','briefing room door','meeting','meeting room','sergeant','sarge'],at:[155,940],look:'Glass double doors marked BRIEFING. Rows of chairs, two big maps of the precinct on the wall. You can hear the Sergeant clearing his throat.'},
+  lockers:{scene:'hall',name:'locker room',w:['lockers','locker','locker room','locker room door','my locker','changing room'],at:[395,940],look:'The locker room, door propped open. Rows of blue lockers and a wooden bench. Yours is number 31.'},
+  records:{scene:'hall',name:'records window',w:['records','records window','window','records room','counter','clerk','records clerk','doris','woman at records'],at:[618,940],look:'The after-hours Records window. Behind the glass, Doris from Records files paperwork with the speed of someone who has seen everything twice.'},
+  interviews:{scene:'hall',name:'interview room',w:['interviews','interview','interview room','interview door','interrogation','interrogation room'],at:[835,928],look:'INTERVIEWS. Blinds half drawn. Inside: a table, three chairs, a hanging lamp. Empty, for now.'},
+  stairs:{scene:'hall',name:'stairs',w:['stairs','stairwell','staircase','downstairs','down stairs','steps','basement','holding','evidence','cells','railing','stair'],at:[650,1450],look:'A stairwell with steel railings leads down. A sign on the wall: HOLDING & EVIDENCE.'},
+  lobbyback:{scene:'hall',name:'lobby',w:['lobby','front','back to lobby','front lobby','exit','outside','front door','entrance'],at:[470,1640],exit:'lobby',look:'The way back to the front lobby.'},
+  hskylight:{scene:'hall',name:'skylights',w:['skylights','high windows','windows','clerestory','ceiling','beams','lights','lamps'],at:null,look:'More clerestory windows. Somebody decided the station needed light from above. Probably the same somebody who never fixed the air conditioner.'},
+  flashlight:{name:'flashlight',w:['flashlight','torch','light'],inv:true,look:'Your five-cell Maglite. Heavy enough to count as a weapon in court.'},
+  card:{name:'card',w:['card','get well card','get-well card'],inv:true,look:'A get-well card signed by the whole squad. "Welcome back, Kess!" Pruitt\'s signature is just a drawing of a goat.'},
+});
+const ENTRY={lot:{from:{lobby:[500,1075,'down']}},lobby:{from:{lot:[470,1615,'up'],hall:[225,975,'down']}},hall:{from:{lobby:[440,1615,'up']}}};
+const invKey={flashlight:'flashlight',card:'get-well card',wallet:'wallet',photo:'photo',quarter:'quarter',keys:'car keys',badgeI:'badge',notebook:'notebook'};
+
+function findObj(str){
+  if(!str)return null;
+  str=str.trim();
+  let best=null,len=0;
+  for(const k in OBJ){if(!OBJ[k].inv&&OBJ[k].scene!==scene)continue;for(const w of OBJ[k].w){
+    if((' '+str+' ').includes(' '+w+' ')&&w.length>len){best=k;len=w.length}
+  }}
+  return best;
+}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function spotFor(k){
+  const N=NPC[k];
+  if(N){ // stand beside them, on the side you're coming from
+    const side=P.x<N.x?-1:1;let x=N.x+side*105,y=N.y;
+    if(!walkable(x,y))x=N.x-side*105;
+    if(!walkable(x,y))x=N.x,y=N.y+60;
+    return [x,y];
+  }
+  return OBJ[k].at;
+}
+const near=k=>{if(!k)return false;const t=spotFor(k);return !t||dist([P.x,P.y],t)<(NPC[k]?150:170)};
+function face(k){const N=NPC[k];if(!N)return;N.hold=true;N.path=[];N.moving=false;P.dir=P.x<N.x?'right':'left';N.dir=P.x<N.x?'left':'right'}
+const nearestNpc=()=>Object.keys(NPC).length?Object.keys(NPC).sort((a,b)=>dist([P.x,P.y],[NPC[a].x,NPC[a].y])-dist([P.x,P.y],[NPC[b].x,NPC[b].y]))[0]:null;
+const hisName=()=>S.metPruitt?'Officer Pruitt':'Officer';
+const has=i=>S.inv.includes(i);
+const herName=()=>S.metRachel?'Rachel Marsh':'Woman';
+
+/* ---------- messages ---------- */
+const queue=[];let onClose=null;
+function say(text,head=''){queue.push({text,head});if(!dlg.classList.contains('on'))nextMsg();else updBtns()}
+function updBtns(){
+  const end=S.over&&!queue.length;
+  $('bPri').textContent=end?'Restart':queue.length?'Next':'OK';
+  $('bSec').textContent=end?'Close':'Skip';
+  $('bSec').hidden=!end&&!queue.length;
+}
+function nextMsg(){
+  const m=queue.shift();
+  if(!m){dlg.classList.remove('on');if(fine)cmd.focus({preventScroll:true});else $('bPri').blur();renderSugg();if(onClose){const f=onClose;onClose=null;f()}return}
+  $('dh').textContent=m.head;$('db').innerHTML=m.text.split('\n').filter(Boolean).map(p=>'<p>'+esc(p)+'</p>').join('');
+  dlg.classList.add('on');updBtns();$('dlg').querySelector('.panel').scrollTop=0;
+  sugg.classList.remove('on');
+  setTimeout(()=>{if(dlg.classList.contains('on')&&fine)$('bPri').focus({preventScroll:true})},0);
+}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('bPri').addEventListener('click',()=>{if(S.over&&!queue.length)return location.reload();nextMsg()});
+$('bSec').addEventListener('click',()=>{if(!(S.over&&!queue.length))queue.length=0;nextMsg()});
+
+function award(id,n){
+  if(S.got.has(id))return;
+  S.got.add(id);S.score+=n;$('score').textContent=`Score: ${S.score} of ${S.max}`;
+  const p=$('pts');p.textContent='+'+n;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');
+  setTimeout(()=>p.classList.remove('on'),1200);
+}
+
+/* ---------- walking (only ever started by a typed command) ---------- */
+function clear(a,b){const d=dist(a,b),n=Math.max(1,Math.ceil(d/10));for(let i=1;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n;if(!walkable(x,y))return false}return true}
+function route(from,t){
+  if(scene!=='lot'){
+    if(clear(from,t))return [t];
+    // shortest path over the scene's waypoints (Dijkstra)
+    const N=[from,...SC[scene].via,t],n=N.length,D=Array(n).fill(1e9),prev=Array(n).fill(-1),done=Array(n).fill(false);D[0]=0;
+    for(;;){let u=-1;for(let i=0;i<n;i++)if(!done[i]&&D[i]<1e9&&(u<0||D[i]<D[u]))u=i;if(u<0||u===n-1)break;done[u]=true;
+      for(let v=0;v<n;v++)if(!done[v]&&v!==u&&clear(N[u],N[v])){const d=D[u]+dist(N[u],N[v]);if(d<D[v]){D[v]=d;prev[v]=u}}}
+    if(D[n-1]>=1e9)return [t];
+    const out=[];for(let v=n-1;v>0;v=prev[v])out.unshift(N[v]);return out;
+  }
+  const r=[];
+  const upFrom=from[1]<1165,upTo=t[1]<1165;
+  if(upFrom&&!upTo||upFrom&&upTo&&Math.abs(from[0]-t[0])>40)r.push([Math.min(580,Math.max(420,from[0])),LANE]);
+  if(upTo){r.push([Math.min(580,Math.max(420,t[0])),LANE])}
+  // fences: go via the open middle if needed
+  if(t[1]>1290&&from[1]<=1290&&(t[0]<200||t[0]>740))r.push([Math.min(740,Math.max(200,t[0])),1280]);
+  r.push(t);return r;
+}
+function walkTo(k,then){
+  const t=spotFor(k);if(!t){then&&then();return}
+  if(NPC[k]){NPC[k].hold=true;NPC[k].path=[];NPC[k].moving=false}
+  S.crouched=false;S.inCar=false;
+  P.path=route([P.x,P.y],t);P.target=k;
+  P.onArrive=()=>{face(k);then&&then()};
+}
+function walkPt(x,y){S.crouched=false;S.inCar=false;P.path=route([P.x,P.y],[x,y]);P.onArrive=null}
+function goScene(to){
+  const f=$('fade');f.classList.add('on');P.path=[];P.onArrive=null;
+  setTimeout(()=>{
+    const from=scene;scene=to;NPC=to==='lot'?{woman:R,pruitt:Q}:{};
+    const e=(ENTRY[to].from[from])||[470,1600,'up'];P.x=e[0];P.y=e[1];P.dir=e[2];P.moving=false;S.crouched=false;S.inCar=false;
+    f.classList.remove('on');
+    if(!S.seen)S.seen=new Set();
+    if(!S.seen.has(to)){S.seen.add(to);setTimeout(()=>parse('look'),450)}
+    renderSugg();
+  },380);
+}
+function exitVia(k){walkTo(k,()=>goScene(OBJ[k].exit))}
+function needNear(k,fn){
+  if(near(k)){face(k);return fn()}
+  walkTo(k,fn);
+}
+
+/* ---------- parser ---------- */
+const STOP=/\b(the|a|an|some|my own|please)\b/g;
+const VERB_SYN=[[/^(l|x|examine|inspect|check|look at|view|observe|study|look)\b/,'look'],[/^(get|take|grab|pick up|pick|collect)\b/,'take'],[/^(talk to|talk with|talk|speak to|speak with|speak|chat with|call|hail|greet|say hi to|say hello to|hello|hi)\b/,'talk'],[/^(ask)\b/,'ask'],[/^(show|hand|give)\b/,'show'],[/^(go to|walk to|walk over to|go over to|go|walk|move to|move|approach|head to|run to|step|head)\b/,'go'],[/^(open|unlock)\b/,'open'],[/^(enter|go in|go inside|walk in|get in|get into|sit in|climb in)\b/,'enter'],[/^(search|frisk|rummage|dig through|look in|look inside|look through)\b/,'search'],[/^(close|lock|shut)\b/,'close'],[/^(use|operate|turn on)\b/,'use'],[/^(read)\b/,'read'],[/^(sleep|go to sleep|nap|take a nap|rest|lie down)\b/,'sleep'],[/^(sit|sit down)\b/,'sit'],[/^(crouch|kneel|squat|duck|bend down)\b/,'crouch'],[/^(stand|stand up|get up)\b/,'stand'],[/^(kick|hit|punch|shoot|draw gun|draw weapon|arrest|cuff|handcuff)\b/,'violent']];
+
+function parse(raw){
+  let s=raw.toLowerCase().replace(/[^a-z0-9' /-]/g,' ').replace(/\s+/g,' ').trim();
+  if(!s)return;
+  if(S.over){if(/^(restart|yes|y|again|new game)/.test(s))location.reload();else say('The game is over. Type RESTART to try again.');return}
+  s=s.replace(STOP,' ').replace(/\s+/g,' ').trim();
+  if(/^(look under|check under|crawl under|search under)/.test(s))return doUnder(s.replace(/^(look|check|crawl|search) under/,'').trim());
+  if(/^(look in|look inside|look through)/.test(s)&&!/window/.test(s))return doSearch(s.replace(/^look (in|inside|through)/,'').trim(),findObj(s));
+  if(/^(i|inv|inventory|what am i carrying|check pockets)$/.test(s))return say('You are carrying:\n'+S.inv.map(i=>'• '+i).join('\n'),'Inventory');
+  if(/^(help|\?|hint|hints|what can i do)$/.test(s))return help();
+  if(/^(score|points)$/.test(s))return say(`You have ${S.score} of ${S.max} points. A good cop does things by the book; the book gives points.`);
+  if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='lobby')return say('The front lobby of Precinct 9. Late sun slants through the high windows and across the tile. A big POLICE shield hangs over the wood paneling on the left. The public Records windows are dark for the night. Two vinyl chairs wait by the glass vestibule.\nA brown door at the back leads down the hallway to the main area.','Front Lobby');
+  if(/^(look|look around|l|where am i|describe)$/.test(s)&&scene==='hall')return say('The main hallway. Four doors along the back wall: BRIEFING, LOCKERS, RECORDS and INTERVIEWS. On the right, a stairwell drops down to holding and evidence. The lobby is behind you.','Main Hallway');
+  if(/^(look|look around|l|where am i|describe)$/.test(s))return say("Precinct 9's parking lot at dusk. Your blue sedan is parked on the left, patrol unit 9-Adam-14 on the right. The front doors glow warm. Shrubs line the building; an old tree leans over the lot, and chain-link posts mark the entrance behind you.\n"+(S.metRachel?'Rachel Marsh is pacing the lot, arms folded.':'A red-haired woman in a jean jacket paces the lot, glancing at the doors.')+' '+(S.metPruitt?'Pruitt is loitering by the cruiser with his coffee.':'A blond officer from the night shift is loitering by the cruiser with a coffee.'),'Precinct 9 Lot');
+  if(/^(wait|z)$/.test(s))return say('Time passes. The air conditioner rattles. Briefing starts in a few minutes.');
+  if(/^(stop|halt|freeze)$/.test(s)){P.path=[];P.onArrive=null;return}
+  if(/^(restart)$/.test(s))return location.reload();
+  if(/^(swear|curse|damn|dammit|fuck)$/.test(s))return say('Officer! Language. There are civilians in the area.');
+  if(/^(north|south|east|west|up|down|left|right|forward|back|backward|backwards)$/.test(s))return doGo(s,null);
+  let verb=null,rest=s;
+  for(const [re,v] of VERB_SYN){const m=s.match(re);if(m){verb=v;rest=s.slice(m[0].length).trim();break}}
+  if(!verb)return say(`I don't understand "${raw.trim()}". Try verbs like LOOK, TALK, ASK, SEARCH, OPEN, TAKE, GO TO, USE. Type HELP for more.`);
+  rest=rest.replace(/^(at|to|with|on|into|in|inside|around|through|over to|over)\s+/,'').trim();
+  const k=findObj(rest);
+  ({look:doLook,take:doTake,talk:doTalk,ask:doAsk,show:doShow,go:doGo,open:doOpen,enter:doEnter,search:doSearch,close:doClose,use:doUse,read:doRead,sleep:doSleep,sit:doSit,crouch:doCrouch,stand:doStand,violent:doViolent})[verb](rest,k);
+}
+
+function noSuch(rest){
+  if(!rest)return say('Be more specific. Look at what?');
+  say(`You don't see any "${rest}" here.`);
+}
+
+function doLook(rest,k){
+  if(!rest)return parse('look');
+  if(/tire|wheel|tyre/.test(rest)){
+    if(/sedan|my|your|blue/.test(rest))return needNear('sedan',()=>say('Your sedan\'s tires are bald enough to see your reflection in, but they\'re holding air.'));
+    return needNear('cruiser',()=>{S.crouched=true;say('You crouch and check each of the cruiser\'s tires. The right rear is soft, maybe 15 PSI low. Better report that before you take it out.');award('tire',2);S.lowTire=true});
+  }
+  if(!k)return noSuch(rest);
+  const o=OBJ[k];
+  if(k==='pruitt')return say(S.metPruitt?'Officer Wade Pruitt. Night shift, eight years in, sleeves rolled, hair like he styled it with a stun gun. His coffee is going cold and he hasn\'t noticed.':'A blond officer, built like a vending machine, sipping coffee by your cruiser. His name tag says PRUITT. He looks like a man who just finished a long night.',hisName());
+  if(k==='woman')return say(S.metRachel?'Rachel Marsh. Early thirties, red hair pulled loose by the wind, jean jacket over a work blouse. She hasn\'t slept.':'A woman in her thirties with long red hair and a jean jacket, pacing between the cars. She keeps checking the station doors like she\'s working up the nerve.',herName());
+  if(o.inv){const ik=invKey[k];if(!has(ik))return noSuch(rest);if(k==='wallet')award('readwallet',1);return say(o.look)}
+  if(k==='cruiser')return needNear('cruiser',()=>{say(o.look+(S.lookedCruiser?'':'\nYou walk around it, the way they taught you at the academy. Body is clean. A tire looks a bit low.'));S.lookedCruiser=true;award('walkaround',2)});
+  if(k==='emblem')award('emblem',1);
+  if(k==='plaque')award('plaque',1);
+  if(k==='records'&&scene==='hall')return say(OBJ.records.look+(S.metDoris?'':' She hasn\'t looked up yet. You could TALK TO DORIS.'));
+  if(k==='sedan'&&!S.carLocked)return say(o.look+'\nThe driver door lock is up. You left it unlocked. In a police lot. Classic.');
+  if(k==='bushes'&&has('wallet'))return say('Round shrubs along the front of the building. Nothing else hiding in there.');
+  say(o.look);
+}
+function doTake(rest,k){
+  if(!rest)return say('Take what?');
+  if(k==='wallet'&&!has('wallet'))return say('You don\'t see a wallet out in the open. Maybe something is hidden somewhere.');
+  if(k&&OBJ[k].inv&&has(invKey[k]))return say('You already have that.');
+  if(k==='woman')return say('She\'s a citizen, not a suspect. Try talking to her.');
+  if(k==='pruitt')return say('Pruitt would not appreciate being taken anywhere.');
+  if(k==='tree')return say('Even the Sergeant couldn\'t requisition that tree.');
+  if(k==='cruiser'||k==='sedan')return say('Take the car? You can GET IN it, but there\'s a briefing first.');
+  if(k)return say('That isn\'t something you can take.');
+  noSuch(rest);
+}
+function doTalk(rest,k){
+  if(/about /.test(rest))return doAsk(rest,findObj(rest.split(' about ')[0]));
+  if(k==='radio'||/dispatch|radio/.test(rest))return needNear('cruiser',radio);
+  if(k==='records')return needNear('records',talkClerk);
+  if(k==='briefing'&&/sarge|sergeant/.test(rest))return say('The Sergeant is in the briefing room. ENTER BRIEFING ROOM to face him.');
+  if(k==='pruitt')return needNear('pruitt',talkPruitt);
+  if(k==='woman')return needNear('woman',talkRachel);
+  if(!rest&&scene==='hall'&&near('records'))return talkClerk();
+  if(!rest){const n=nearestNpc();if(near(n))return needNear(n,n==='woman'?talkRachel:talkPruitt)}
+  if(/sergeant|sarge|boss|captain/.test(rest))return say(scene==='hall'?'The Sergeant is in the briefing room. ENTER BRIEFING ROOM to face him.':'The Sergeant is in the briefing room, down the hallway.');
+  if(/self|myself|me$/.test(rest))return say('"Day one back. By the book," you mutter. A pigeon gives you a look.');
+  if(/someone|anyone|people|them|hat|guy|man|officer|woman|lady/.test(rest)){const n=nearestNpc();if(!n)return say(scene==='hall'?'Doris at the Records window is the only one out here. Everyone else is in briefing.':'The lobby is empty. Rachel and Pruitt are outside in the lot.');return needNear(n,n==='woman'?talkRachel:talkPruitt)}
+  if(k)return say(`The ${rest} doesn't have much to say.`);
+  say(rest?'There\'s nobody here by that name.':'Talk to whom?');
+}
+function talkRachel(){
+  const h=()=>herName();
+  if(!S.metRachel){
+    S.metRachel=true;award('rachel',2);
+    say('"Evening, ma\'am. Officer Kessler. Can I help you?"','You');
+    say('"Rachel. Rachel Marsh. My brother Leon didn\'t come home last night. I filed a report at three this morning and they told me to wait. I\'ve been waiting. I can\'t go back in there and sit on that bench again."','Rachel Marsh');
+    say('You can ASK RACHEL ABOUT LEON, about CEDAR AVE, or whatever else comes to mind.');
+    return;
+  }
+  if(has('wallet')&&!S.got.has('showwallet'))return say('"Did you find something? You keep touching your pocket."','Rachel Marsh');
+  say(['"Please. Anything you can do."','"He\'s not a bad guy. He just... gets into things."','"I\'ll wait out here. I can\'t stand that bench."'][Math.floor(Math.random()*3)],h());
+}
+function doAsk(rest,k){
+  let who=rest,topic='';
+  const m=rest.match(/^(.*?)\s*about\s+(.*)$/);if(m){who=m[1];topic=m[2]}else if(!NPC[findObj(rest)]){topic=rest;who=''}
+  let wk=findObj(who);
+  if(wk==='radio')return needNear('cruiser',radio);
+  if(wk==='records'||(!NPC[wk]&&scene==='hall'&&!wk))return topic?needNear('records',()=>askClerk(topic)):needNear('records',talkClerk);
+  if(scene!=='lot'&&!NPC[wk])return say('There\'s nobody here to ask.');
+  if(!NPC[wk]){if(who&&wk)return say('Ask whom? The red-haired woman and Officer Pruitt are the only people out here.');const n=nearestNpc();wk=near(n)||!who?n:null}
+  if(!wk)return say('Ask whom? The red-haired woman and Officer Pruitt are the only people out here.');
+  if(wk==='pruitt')return topic?needNear('pruitt',()=>askPruitt(topic)):needNear('pruitt',talkPruitt);
+  if(!topic)return needNear('woman',talkRachel);
+  needNear('woman',()=>{
+    if(!S.metRachel){talkRachel();return}
+    if(/leon|brother|him|missing|marsh/.test(topic)){award('askleon',1);return say('"Leon. He\'s thirty-three. Works nights at the cannery when he works at all. He called me around midnight, said he\'d \'fixed things\' and was coming to my place. He never showed."','Rachel Marsh')}
+    if(/cedar|address|apartment|home|house/.test(topic))return say('"412 Cedar. His apartment. I went by at two. Lights off, his car was gone. The landlord wouldn\'t let me in."','Rachel Marsh');
+    if(/pawn|ticket|money|debt/.test(topic))return S.got.has('showwallet')?say('"A pawn ticket? Dad\'s watch. He swore he\'d gotten it back. Whatever he \'fixed\'... it cost something."','Rachel Marsh'):say('"Money? Leon\'s always short. Why?"','Rachel Marsh');
+    if(/wallet/.test(topic))return has('wallet')?doShow('wallet to woman','wallet'):say('"His wallet? He never goes anywhere without it. Why?"','Rachel Marsh');
+    if(/car|vehicle|truck/.test(topic))return say('"A brown \'78 Nova with a white door. You can hear it coming a block away."','Rachel Marsh');
+    if(/her|herself|you|name|rachel/.test(topic))return say('"I teach fourth grade at Lincoln. I have a classroom of nine-year-olds at eight a.m. and I haven\'t slept."','Rachel Marsh');
+    if(/photo|picture/.test(topic)){if(has('photo'))return say('"Keep it. Find him."','Rachel Marsh');S.inv.push('photo');return say('She digs in her purse and hands you a snapshot. "That\'s him. It\'s a couple years old." You take the photo.','Rachel Marsh')}
+    say(`"${topic.charAt(0).toUpperCase()+topic.slice(1)}? I don't know anything about that, Officer."`,'Rachel Marsh');
+  });
+}
+function doShow(rest,k){
+  const give=/^give|hand/.test(rest)?false:false;
+  const what=findObj(rest.split(/\s+to\s+/)[0]);let to=findObj((rest.split(/\s+to\s+/)[1]||''));if(!NPC[to]){const n=nearestNpc();to=near(n)?n:'woman'}
+  if(!what||!OBJ[what].inv||!has(invKey[what]))return say('You don\'t have that to show.');
+  if(scene==='hall')return needNear('records',()=>askClerk(what==='photo'?'leon':what));
+  if(scene!=='lot')return say('There\'s nobody here to show it to.');
+  if(to==='pruitt')return needNear('pruitt',()=>showPruitt(what));
+  if(to!=='woman')return say('Show it to whom?');
+  needNear('woman',()=>{
+    if(!S.metRachel){S.metRachel=true;award('rachel',2)}
+    if(what==='wallet'){
+      if(S.got.has('showwallet'))return say('"That\'s Leon\'s. You\'re keeping it?"\n"It\'s evidence, Ms. Marsh. It\'ll help us find him."','Rachel Marsh');
+      award('showwallet',3);
+      say('You hold up the wallet without handing it over. By the book, it\'s evidence.','You');
+      say('Her hand goes to her mouth. "That\'s Leon\'s. Where did you... the bushes? Here? He was HERE?"\nShe steadies herself on the cruiser. "He\'d never leave that. Never."','Rachel Marsh');
+      say('"There\'s a pawn ticket inside. Does that mean anything to you?"\n"Dad\'s watch. He swore he\'d gotten it back..." She presses a photo into your hand. "Take this. Please find him."\nYou take the photo of Leon.','Rachel Marsh');
+      if(!has('photo'))S.inv.push('photo');
+      return;
+    }
+    if(what==='badgeI')return say('"Yes, I can see you\'re a police officer. That\'s why I\'m talking to you."','Rachel Marsh');
+    if(what==='photo')return say('"That\'s him. That\'s Leon."','Rachel Marsh');
+    say('She looks at it, then at you. "I don\'t understand."','Rachel Marsh');
+  });
+}
+function talkPruitt(){
+  if(!S.metPruitt){
+    S.metPruitt=true;award('pruitt',2);
+    say('"Kessler! Back from the dead." He grips your hand like he\'s trying to win something. "Wade Pruitt. I had Fourteen last night. Sorry about the coffee ring."','Officer Pruitt');
+    say('"Long night?"\n"Long enough. Got a disturbance on Cedar Ave around one. Ask me about it sometime, it was a weird one."','You');
+    say('You can ASK PRUITT ABOUT CEDAR AVE, about the CRUISER, about the WOMAN, or SHOW him something.');
+    return;
+  }
+  say(['"Sarge is in a mood. Fair warning."','"You gonna stand there or you gonna ask me something?"','"Coffee in there tastes like a radiator. You\'ll love it."'][Math.floor(Math.random()*3)],'Officer Pruitt');
+}
+function askPruitt(topic){
+  if(!S.metPruitt)return talkPruitt();
+  if(/cedar|disturbance|last night|night|call|412|street/.test(topic)){award('cedar',2);return say('"Neighbor called in two guys yelling in the street, 412 Cedar, about one a.m. By the time I rolled up, one was getting shoved into a brown Nova with a white door. Big guy, leather jacket, did the shoving. They peeled out before I got the plate."\n"You didn\'t pursue?"\n"Fourteen pulls right like a shopping cart. I lost \'em at the river."','Officer Pruitt')}
+  if(/nova|car|plate/.test(topic))return say('"Brown \'78 Nova, white driver\'s door. Loud. First three of the plate maybe K-L-something. I put it in my report."','Officer Pruitt');
+  if(/cruiser|tire|fourteen|unit|pull/.test(topic))return S.lowTire?say('"Right rear\'s low? Yeah... that\'d explain the pulling. I meant to write it up." He suddenly finds his coffee very interesting.','Officer Pruitt'):say('"Fourteen? Runs fine. Pulls a little right. Probably nothing."','Officer Pruitt');
+  if(/woman|rachel|sister|her|lady/.test(topic))return say('"The sister? She\'s been out here since three. Sarge told her to go home. She won\'t. Can\'t say I blame her."','Officer Pruitt');
+  if(/leon|marsh|brother|missing/.test(topic))return say('"Marsh? That\'s the missing-person report from this morning." He frowns. "Cedar Ave... that was Marsh\'s address, wasn\'t it."','Officer Pruitt');
+  if(/sarge|sergeant|briefing|boss/.test(topic))return say('"Briefing\'s at eight. Sarge likes people who notice things. Notice things."','Officer Pruitt');
+  if(/wallet/.test(topic))return has('wallet')?showPruitt('wallet'):say('"Wallet? Lose yours already?"','Officer Pruitt');
+  if(/pawn|watch|ticket/.test(topic))return say('"Pawn ticket? Lucky\'s on Fifth writes half the tickets in this town. Owner\'s name is Sal. Sal knows everybody\'s business."','Officer Pruitt');
+  if(/him|himself|you|pruitt|wade|name/.test(topic))return say('"Eight years nights. Two commendations, one reprimand. The reprimand was a misunderstanding involving a goat."','Officer Pruitt');
+  say(`"${topic.charAt(0).toUpperCase()+topic.slice(1)}? No idea, Kessler."`,'Officer Pruitt');
+}
+function showPruitt(what){
+  if(!S.metPruitt){S.metPruitt=true;award('pruitt',2)}
+  if(!what||!OBJ[what].inv||!has(invKey[what]))return say('You don\'t have that to show.');
+  if(what==='wallet')return say('He squints at the license. "Leon Marsh. 412 Cedar." He sets the coffee down. "You found this here? In our lot? Somebody dumped it where we\'d find it. Or somebody wanted to come in and lost their nerve."','Officer Pruitt');
+  if(what==='photo'){award('photopru',1);return say('Pruitt goes still. "That\'s him. The skinny one from Cedar. He\'s the guy who got shoved into the Nova." He looks at you. "Take that to Sarge. Now."','Officer Pruitt')}
+  if(what==='badgeI')return say('"Yeah, yeah, very shiny. Mine\'s shinier."','Officer Pruitt');
+  if(what==='quarter')return say('"A quarter. Wow. Big spender." He pockets it. Kidding. He hands it back.','Officer Pruitt');
+  say('"What am I looking at, Kessler?"','Officer Pruitt');
+}
+function talkClerk(){
+  if(!S.metDoris){S.metDoris=true;return say('Doris looks up over her half-glasses. "Kessler. They let you back. Good." She slides the sign-in sheet an inch toward you. "Need something, hon? I\'ve got files, forms and opinions."','Doris, Records')}
+  say(['"Ask me something, hon. I don\'t bite. Much."','"If it\'s not in a file, it didn\'t happen."','"Briefing\'s started. Sarge counts heads."'][Math.floor(Math.random()*3)],'Doris, Records');
+}
+function askClerk(topic){
+  S.metDoris=true;
+  if(/leon|marsh|missing|report|file|wallet|photo/.test(topic)){
+    if(!S.metRachel&&!has('wallet'))return say('"Marsh? Which Marsh? There\'s forty in the phone book. Give me something to go on."','Doris, Records');
+    award('records',2);
+    return say('She pulls a folder without looking. "Missing person. Leon Marsh, thirty-three, 412 Cedar. Reported 3:12 a.m. by the sister, Rachel." She turns a page. "One prior, receiving stolen property, \'84. Known associate: Vincent Kraus." She taps the line. "Kraus drives a brown Nova."','Doris, Records');
+  }
+  if(/kraus|vincent|vinnie|nova/.test(topic))return S.got.has('records')?say('"Vincent Kraus. Six arrests, no convictions. Big fella, leather jacket. Spends his afternoons at Lucky\'s Pawn on Fifth."','Doris, Records'):say('"Kraus? Never heard of him." She clearly has.','Doris, Records');
+  if(/pawn|lucky|ticket|watch/.test(topic))return say('"Lucky\'s on Fifth. Sal Lucca runs it. If something walked off in this town, it walks through Sal\'s door eventually."','Doris, Records');
+  if(/stairs|downstairs|evidence|holding|basement/.test(topic))return say('"Evidence locks at nine. Holding\'s got two drunks and a man who thinks he\'s a weatherman. Sign in first."','Doris, Records');
+  if(/sarge|sergeant|briefing/.test(topic))return say('"He\'s in there pacing. You\'d better have something good to say."','Doris, Records');
+  if(/her|herself|you|doris/.test(topic))return say('"Twenty-six years at this window. I\'ve outlasted four captains and the coffee machine."','Doris, Records');
+  if(/locker|interview/.test(topic))return say('"Interviews stays locked unless Sarge says otherwise. Your locker\'s where you left it. Nobody touched it. Well. Pruitt touched it."','Doris, Records');
+  say(`"${topic.charAt(0).toUpperCase()+topic.slice(1)}? Fill out a form, hon."`,'Doris, Records');
+}
+function lockerRoom(){
+  if(has('flashlight'))return say('Locker 31. Just a spare shirt and the smell of old Brut. You already took what you need.');
+  S.inv.push('flashlight','get-well card');award('locker',2);
+  say('You step into the locker room. Locker 31 still has your name on a strip of tape. Inside: your flashlight, your nightstick and a get-well card from the squad.\nYou clip on the flashlight and pocket the card. Night watch means dark corners.','Locker Room');
+}
+function goStairs(){
+  P.dir='up';
+  say('You start down the stairs. At the landing, a sign: HOLDING & EVIDENCE. SIGN IN AT RECORDS.\nFrom the briefing room, the Sergeant\'s voice: "Where\'s Kessler?" The basement can wait. You head back up.','Stairwell');
+}
+function radio(){
+  const lines=['You lean into the cruiser and key the mic.\n"Nine-Adam-Fourteen to Dispatch."','"Go ahead, Fourteen. Welcome back. Heard you missed us."'];
+  if(S.lowTire&&!S.got.has('report')){lines.push('"Dispatch, Fourteen\'s right rear tire is low. Request motor pool look at it before patrol."\n"Copy, Fourteen. Motor pool\'s been notified. Good catch."');award('report',1)}
+  if(has('wallet')&&!S.got.has('marsh')){lines.push('"Dispatch, can you run a name? Leon Marsh, 412 Cedar."\n"...Fourteen, Leon Marsh was reported missing by his sister at 0300 this morning. Sergeant has the file. Bring that in."');award('marsh',2)}
+  else if(!S.got.has('report')&&!has('wallet'))lines.push('"Anything for me before briefing?"\n"Quiet so far, Fourteen. Check your unit before you roll."');
+  lines.push('"Fourteen clear."');
+  lines.forEach(l=>say(l,'Radio'));
+}
+function doGo(rest,k){
+  if(/^(in|inside)$/.test(rest))return scene==='lot'?doEnter('station','door'):scene==='lobby'?exitVia('hallway'):say('You\'re already inside.');
+  if(/home|away|leave/.test(rest))return say('Leaving on your first day back? Tempting. No.');
+  if(scene!=='lot'&&/^(out|outside|out of station)$/.test(rest))return scene==='lobby'?exitVia('frontdoor'):exitVia('lobbyback');
+  if(scene==='hall'&&/^(down|downstairs|down stairs)$/.test(rest))return walkTo('stairs',goStairs);
+  const D={up:[0,-1],north:[0,-1],forward:[0,-1],down:[0,1],south:[0,1],back:[0,1],backward:[0,1],backwards:[0,1],left:[-1,0],west:[-1,0],right:[1,0],east:[1,0]}[rest];
+  if(D){let len=D[0]?240:200;let x=P.x+D[0]*len,y=P.y+D[1]*len;
+    while(len>10&&!walkable(x,y)){len-=10;x=P.x+D[0]*len;y=P.y+D[1]*len}
+    if(len<=10)return say('You can\'t go any further that way.');
+    return walkPt(x,y)}
+  if(!k)return noSuch(rest);
+  if(k==='stairs')return walkTo('stairs',goStairs);
+  if(OBJ[k].exit)return exitVia(k);
+  if(k==='pruitt')return near('pruitt')?say('You\'re already standing with him.'):walkTo('pruitt',()=>{if(!S.metPruitt)say('He raises his coffee cup at you. "Well, well. Look who it is."',hisName())});
+  if(k==='woman')return near('woman')?say('You\'re already standing with her.'):walkTo('woman',()=>{if(!S.metRachel)say('She looks up as you approach. "Officer? Do you have a minute?"',herName())});
+  if(OBJ[k].inv)return say('You already have it with you.');
+  if(!OBJ[k].at)return say('You can\'t walk there, but you can look at it.');
+  walkTo(k);
+}
+function doOpen(rest,k){
+  if(k==='lockers')return needNear('lockers',lockerRoom);
+  if(k==='briefing')return needNear('briefing',enterBriefing);
+  if(k==='interviews')return needNear('interviews',()=>say('Locked. Only the Sergeant has the key to Interviews, and he isn\'t handing it to you tonight.'));
+  if(k==='frontdoor'||k==='hallway'||k==='lobbyback')return exitVia(k);
+  if(k==='records')return needNear('records',()=>say('The window doesn\'t open from this side. You could TALK TO DORIS.'));
+  if(k==='door')return needNear('door',enterStation);
+  if(k==='sedan')return needNear('sedan',()=>say(S.carLocked?'You unlock it, look inside at the fast-food bags, and decide to lock it again.':'It\'s already unlocked. That\'s the problem.'));
+  if(k==='cruiser')return needNear('cruiser',()=>say('You open the cruiser door. Clipboard, shotgun rack, the radio. It smells like stale coffee and somebody\'s cologne.'));
+  if(k==='wallet'&&has('wallet'))return doLook('wallet','wallet');
+  if(k)return say('That doesn\'t open.');
+  noSuch(rest);
+}
+function doEnter(rest,k){
+  if(scene==='lot'&&(k==='door'||k==='station'||!rest))return needNear('door',enterStation);
+  if(!rest&&scene==='lobby')return exitVia('hallway');
+  if(k==='chairs')return doSit();
+  if(k==='briefing')return needNear('briefing',enterBriefing);
+  if(k==='lockers')return needNear('lockers',lockerRoom);
+  if(k==='interviews')return needNear('interviews',()=>say('Locked. Only the Sergeant has the key to Interviews.'));
+  if(k==='stairs')return walkTo('stairs',goStairs);
+  if(k==='records')return needNear('records',()=>say('Civilians and patrol officers stay on this side of the glass. TALK TO DORIS instead.'));
+  if(k&&OBJ[k].exit)return exitVia(k);
+  if(k==='sedan'||k==='cruiser')return needNear(k,()=>{S.inCar=k;say(`You climb into the ${k==='sedan'?'sedan':'cruiser'} and settle into the seat. It is very comfortable. Very quiet.`)});
+  noSuch(rest);
+}
+function doSearch(rest,k){
+  if(!rest)return say('Search what?');
+  if(k==='bushes')return needNear('bushes',()=>{
+    S.crouched=true;
+    if(has('wallet'))return say('Just dirt, leaves, and a single cigarette butt.');
+    S.inv.push('wallet');award('wallet',3);say('You push aside the branches. Wedged near the roots is a brown leather wallet, damp with dew. You take it.');
+  });
+  if(k==='pruitt')return say('Frisk a fellow officer? You\'d be eating lunch alone until retirement.');
+  if(k==='woman')return say('Frisk a worried citizen for no reason? The lieutenant would have your badge. Try talking to her.');
+  if(k==='sedan')return needNear('sedan',()=>say('Glovebox: registration, three ketchup packets, a cassette of Bob Seger. Nothing police-worthy.'));
+  if(k==='cruiser')return needNear('cruiser',()=>say('The clipboard holds last night\'s log. Unit 9-Adam-14 was taken out by Officer Pruitt. Note: "Pulled right on Cedar Ave. Check it."'));
+  if(k==='tree')return needNear('tree',()=>say('Bark, leaves, and an ancient kite string. Nothing useful.'));
+  if(k==='lot')return say('You scan the asphalt. Your eyes keep drifting back to the bushes by the walkway.');
+  if(k==='wallet')return doLook('wallet','wallet');
+  if(k)return say('You find nothing of interest.');
+  noSuch(rest);
+}
+function doUnder(rest){
+  const k=findObj(rest);
+  if(k==='sedan')return needNear('sedan',()=>{S.crouched=true;
+    if(has('quarter'))return say('Just an oil spot. Your car is leaking. Again.');
+    S.inv.push('quarter');award('quarter',1);say('You kneel and peer under your sedan. A quarter glints by the front tire. Coffee money! You take it.')});
+  if(k==='cruiser')return needNear('cruiser',()=>{S.crouched=true;say('Under the cruiser: clean. Motor pool keeps it tidy, at least underneath.')});
+  if(k)return say('Nothing under there.');
+  say('Look under what?');
+}
+function doClose(rest,k){
+  if(k==='sedan')return needNear('sedan',()=>{if(S.carLocked)return say('It\'s already locked.');S.carLocked=true;award('lock',2);say('You lock your sedan. Leaving a car unlocked in a police lot would have made a great story at briefing. Not today.')});
+  if(k==='cruiser')return say('The cruiser stays unlocked in the lot for the next shift.');
+  if(k==='door')return say('It\'s already closed.');
+  if(k)return say('That doesn\'t lock.');
+  noSuch(rest);
+}
+function doUse(rest,k){
+  if(k==='radio')return needNear('cruiser',radio);
+  if(k==='keys')return doClose('sedan','sedan');
+  if(k==='quarter'&&has('quarter'))return say('The coffee machine is inside. Save it for later.');
+  if(k==='lights')return say('Not in the lot. Lieutenant Hale still talks about last time.');
+  if(k)return say('You can\'t think of a way to use that here.');
+  noSuch(rest);
+}
+function doRead(rest,k){
+  if(k==='wallet'||k==='notebook'||k==='photo'||k==='emblem')return doLook(rest,k);
+  if(k==='cruiser'||/clipboard|log/.test(rest))return doSearch('cruiser','cruiser');
+  if(k==='card'&&has('get-well card'))return doLook(rest,k);
+  if(k&&!OBJ[k].inv)return doLook(rest,k);
+  say('There\'s nothing to read there.');
+}
+function doSleep(){
+  if(S.inCar){
+    S.over=true;
+    return say('You close your eyes "just for a second."\n\nYou wake to tapping on the glass. It\'s 10:40 PM. The Sergeant is staring at you, holding your badge in an evidence bag.\n\n"Nice to have you back, Officer."\n\nYou have been suspended.','Game Over');
+  }
+  say('Sleep in the middle of the parking lot? You\'d never live it down. Maybe if you were in a car...');
+}
+function doSit(){if(scene==='lobby')return needNear('chairs',()=>say('You sink into a lobby chair. It sighs. So do you. Then you remember the Sergeant and get back up.'));if(scene==='hall')return say('No time to sit. Briefing has started.');if(S.inCar)return say('You\'re already sitting.');say('On the asphalt? Try getting in a car.')}
+function doCrouch(){S.crouched=true;say('You crouch down. Good for looking under things.')}
+function doStand(){if(S.inCar){S.inCar=false;return say('You climb back out and stretch.')}S.crouched=false;say('You stand up straight. Very professional.')}
+function doViolent(rest,k){if(k==='pruitt')return say('Pruitt has forty pounds on you and a grudge-holding personality. Bad idea.');if(k==='woman')return say('She\'s the one who reported a crime, Officer. Not the one who committed it.');say('Easy, Officer. That\'s exactly the kind of thing that gets you a desk job.')}
+
+function enterStation(){
+  if(S.inCar)S.inCar=false;
+  P.dir='up';goScene('lobby');
+}
+function enterBriefing(){
+  P.dir='up';
+  if(!has('wallet')&&S.score<8&&!S.warned){S.warned=true;return say('Your hand is on the briefing room door... and you pause. The Sergeant always asks what you noticed on the way in. You haven\'t noticed much. Look around first?\n\n(Type ENTER BRIEFING ROOM again to go in anyway.)')}
+  award('enter',5);
+  const tips=[];if(!S.got.has('lock'))tips.push('You left your sedan unlocked.');if(!S.got.has('wallet'))tips.push('Something was hidden in the bushes.');if(!S.got.has('tire'))tips.push('The cruiser needed a check.');if(!S.got.has('rachel'))tips.push('The woman in the lot needed to talk.');if(!S.got.has('pruitt'))tips.push('Pruitt had last night\'s story.');else if(!S.got.has('cedar'))tips.push('Pruitt was on Cedar Ave last night. Ask him.');if(!S.got.has('showwallet')&&has('wallet'))tips.push('Rachel could have identified the wallet.');if(!S.got.has('quarter'))tips.push('Coffee money was close by.');if(!S.got.has('records'))tips.push('Doris in Records had the file.');if(!S.got.has('locker'))tips.push('Your locker had your gear.');
+  S.over=true;
+  say(`You push through the briefing room doors. Rows of tired faces turn. The Sergeant stops mid-sentence.\n"${has('wallet')?'Is that a wallet? Marsh? Get in here, Officer. Now.':'You\'re late. Sit.'}"`,'Briefing Room');
+  say(`End of Chapter 1.\nScore: ${S.score} of ${S.max}.\n${tips.length?'Missed: '+tips.join(' '):'A perfect start. By the book.'}\n\nChapter 2, The Briefing, is coming soon.`,'Scene Complete');
+}
+function help(){
+  say('Type what you want to do, verb then thing. You move only by typing.\nGO TO CRUISER, WALK TO WOMAN, GO LEFT, LOOK AT DOOR, EXAMINE CRUISER, SEARCH BUSHES, LOOK UNDER SEDAN, TALK TO WOMAN, ASK RACHEL ABOUT LEON, SHOW WALLET TO RACHEL, TALK TO OFFICER, ASK PRUITT ABOUT CEDAR AVE, LOCK CAR, TALK TO DISPATCH, ENTER STATION.\nInside: WALK DOWN HALLWAY, GO OUTSIDE, ENTER LOCKER ROOM, TALK TO DORIS, ASK DORIS ABOUT LEON, GO DOWNSTAIRS, ENTER BRIEFING ROOM. INVENTORY, SCORE.\nSuggestions appear above the box as you type: tap one, or press Tab to complete.','Help');
+}
+
+/* ---------- autocomplete ---------- */
+function vocab(){
+  const base=['look around','inventory','help','score','go left','go right','go up','go down'];
+  if(has('wallet'))base.push('look at wallet');if(has('photo'))base.push('look at photo');if(has('flashlight'))base.push('look at flashlight');if(has('get-well card'))base.push('read card');
+  const objs=()=>{for(const k in OBJ){const o=OBJ[k];if(o.inv||o.npc||o.scene!==scene)continue;base.push('look at '+o.name);if(o.at)base.push('go to '+o.name)}};
+  if(scene==='lobby'){base.push('walk down hallway','go outside','read police shield','sit in chair');objs();return [...new Set(base)]}
+  if(scene==='hall'){base.push('enter briefing room','enter locker room','open locker','talk to doris','ask doris about leon marsh','ask doris about kraus','ask doris about pawn shop','open interview room','go downstairs','go back to lobby');objs();return [...new Set(base)]}
+  const v=['look around','inventory','help','score','wait','enter station','open door','talk to dispatch','examine cruiser','look at cruiser tires','look under sedan','search bushes','lock sedan','get in cruiser','get in sedan','go left','go right','go up','go down'];
+  const who=S.metRachel?'rachel':'woman';
+  v.push(`talk to ${who}`,`walk to ${who}`,`look at ${who}`,`ask ${who} about leon`,`ask ${who} about cedar ave`,`ask ${who} about his car`,`ask ${who} about photo`);
+  const pr=S.metPruitt?'pruitt':'officer';
+  v.push(`talk to ${pr}`,`walk to ${pr}`,`look at ${pr}`,`ask ${pr} about cedar ave`,`ask ${pr} about the nova`,`ask ${pr} about cruiser`,`ask ${pr} about ${who}`,`ask ${pr} about pawn ticket`);
+  if(has('photo'))v.push(`show photo to ${pr}`);if(has('wallet'))v.push(`show wallet to ${pr}`);
+  if(has('wallet'))v.push(`show wallet to ${who}`,'look at wallet',`ask ${who} about pawn ticket`);
+  if(has('photo'))v.push('look at photo');
+  if(has('quarter'))v.push('look at quarter');
+  for(const k in OBJ){const o=OBJ[k];if(o.inv||o.npc)continue;
+    v.push('look at '+o.name,'examine '+o.name);if(o.at)v.push('go to '+o.name,'walk to '+o.name);
+    if(['bushes','sedan','cruiser','tree'].includes(k))v.push('search '+o.name);}
+  return [...new Set(v)];
+}
+function contextual(){
+  const out=[];
+  if(scene==='lobby'){if(!S.got.has('plaque'))out.push('read police shield');out.push('walk down hallway','look around','look at chairs','go outside','inventory');return out}
+  if(scene==='hall'){if(!S.got.has('locker'))out.push('enter locker room');if(!S.got.has('records'))out.push(S.metDoris?'ask doris about leon marsh':'talk to doris');out.push('enter briefing room','go downstairs','look around','go back to lobby');return out.slice(0,6)}
+  if(!S.metRachel)out.push('talk to woman');else if(!S.got.has('askleon'))out.push('ask rachel about leon');
+  if(has('wallet')&&!S.got.has('showwallet'))out.push('show wallet to '+(S.metRachel?'rachel':'woman'));
+  if(!S.metPruitt)out.push('talk to officer');else if(!S.got.has('cedar'))out.push('ask pruitt about cedar ave');
+  if(has('photo')&&!S.got.has('photopru'))out.push('show photo to pruitt');
+  if(!S.lookedCruiser)out.push('examine cruiser');
+  if(!has('wallet'))out.push('look at bushes');
+  out.push('look around','enter station','inventory','help');
+  return [...new Set(out)].slice(0,6);
+}
+let cur=[],best='';
+function matches(q){
+  q=q.toLowerCase().replace(/\s+/g,' ').trimStart();
+  if(!q)return contextual();
+  const V=vocab(),pre=V.filter(c=>c.startsWith(q)),words=q.split(' ').filter(Boolean);
+  const loose=V.filter(c=>!c.startsWith(q)&&words.every(w=>c.split(' ').some(cw=>cw.startsWith(w))));
+  return [...pre.sort((a,b)=>a.length-b.length),...loose].slice(0,6);
+}
+function renderSugg(){
+  const q=cmd.value;cur=matches(q);
+  best=q&&cur[0]&&cur[0].startsWith(q.toLowerCase())?cur[0]:'';
+  ghost.innerHTML=best?'<span>'+esc(q)+'</span>'+esc(best.slice(q.length)):'';
+  const show=document.activeElement===cmd&&!dlg.classList.contains('on')&&cur.length&&!S.over;
+  sugg.innerHTML=cur.map((c,i)=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('');
+  sugg.classList.toggle('on',!!show);
+  cmd.classList.toggle('typing',!!q);
+}
+sugg.addEventListener('pointerdown',e=>e.preventDefault()); // keep focus on input while tapping
+sugg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;run(cur[+b.dataset.i])});
+cmd.addEventListener('input',renderSugg);
+cmd.addEventListener('focus',()=>{quick.classList.remove('on');renderSugg()});
+cmd.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==cmd)sugg.classList.remove('on')},120));
+
+/* ---------- input ---------- */
+const hist=[];
+function run(v){
+  cmd.value='';ghost.innerHTML='';cmd.classList.remove('typing');
+  cmd.blur();sugg.classList.remove('on');           // closes the phone keyboard so the reply is visible
+  if(v.trim())hist.push(v);
+  parse(v);
+}
+const quick=$('quick'),plus=$('plus');
+plus.addEventListener('click',()=>{const on=quick.classList.toggle('on');plus.setAttribute('aria-expanded',on);sugg.classList.remove('on')});
+quick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;quick.classList.remove('on');plus.setAttribute('aria-expanded','false');
+  if(b.dataset.run){run(b.dataset.run)}else{cmd.value=b.dataset.fill;cmd.focus();renderSugg()}});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(dlg.classList.contains('on'))return nextMsg();run(cmd.value)});
+cmd.addEventListener('keydown',e=>{
+  if(dlg.classList.contains('on')){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.key==='Enter'?$('bPri').click():$('bSec').click()}return}
+  if((e.key==='Tab'||(e.key==='ArrowRight'&&cmd.selectionStart===cmd.value.length))&&best&&best!==cmd.value){e.preventDefault();cmd.value=best;renderSugg()}
+  else if(e.key==='Tab'&&cur[0]&&!best){e.preventDefault();cmd.value=cur[0];renderSugg()}
+  if(e.key==='ArrowUp'&&hist.length){e.preventDefault();cmd.value=hist[hist.length-1];renderSugg()}
+  if(e.key==='Escape'){cmd.value='';renderSugg()}
+});
+document.addEventListener('keydown',e=>{
+  if(dlg.classList.contains('on')&&document.activeElement!==cmd&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){
+    if(e.target.closest&&e.target.closest('.btn')&&e.key!=='Escape')return;
+    e.preventDefault();e.key==='Escape'?$('bSec').click():$('bPri').click();return}
+  // typing anywhere goes to the command line (desktop)
+  if(!dlg.classList.contains('on')&&document.activeElement!==cmd&&e.key.length===1&&!e.metaKey&&!e.ctrlKey&&!document.getElementById('splash')){cmd.focus()}
+});
+
+/* ---------- loop ---------- */
+let last=0;
+function move(A,dt,speed){
+  if(!A.path.length){A.moving=false;A.ramp=0;return false}
+  const [tx,ty]=A.path[0];const dx=tx-A.x,dy=ty-A.y,d=Math.hypot(dx,dy);
+  if(A.seg!==A.path[0]){A.seg=A.path[0];A.turn=true}           // new leg: pick facing once, no flicker
+  if(d<3){A.path.shift();if(!A.path.length){A.moving=false;A.ramp=0;return true}return false}
+  A.ramp=Math.min(1,(A.ramp||0)+dt*5);                            // ease in over ~0.2s
+  let v=speed*(scaleAt(A.y)/0.5)*(0.35+0.65*A.ramp);
+  if(A.path.length===1)v*=Math.max(.45,Math.min(1,d/35));          // ease out on arrival
+  const m=Math.min(d,v*dt);
+  const nx=A.x+dx/d*m,ny=A.y+dy/d*m;
+  if(walkable(nx,ny)){A.x=nx;A.y=ny}else if(walkable(nx,A.y))A.x=nx;else if(walkable(A.x,ny))A.y=ny;else{A.path=[];A.moving=false;A.ramp=0;return true}
+  A.moving=true;A.dist+=m;A.vx=dx/d;A.vy=dy/d;
+  return false;
+}
+// walk cycle: 4 frames, two steps per cycle; frame advances by distance so feet don't skate
+function gait(A,stride){
+  if(!A.moving)return {frame:null,bob:0};
+  const ph=A.dist/stride;                          // in frames
+  const frame=Math.floor(ph)%4;
+  const bob=-Math.abs(Math.sin(ph*Math.PI/2))*0.9;   // rise on passing frames
+  return {frame,bob};
+}
+function dir4(vx,vy){return Math.abs(vx)>Math.abs(vy)*0.8?(vx<0?'left':'right'):(vy<0?'up':'down')}
+function dir8(vx,vy){
+  const a=Math.atan2(vy,vx)*180/Math.PI;  // 0 = right, 90 = down
+  return ['right','downright','down','downleft','left','upleft','up','upright'][((Math.round(a/45)%8)+8)%8];
+}
+function npcAI(N,k,dt){
+  if(N.hold){if(!P.path.length&&!dlg.classList.contains('on')&&!near(k))N.hold=false;N.moving=false;return}
+  if(N.path.length){move(N,dt,N.speed);if(N.moving&&N.turn){N.dir=dir8(N.vx,N.vy);N.turn=false}return}
+  N.wait-=dt;
+  if(N.wait<=0){
+    let t,n=0;do{t=N.pts[Math.floor(Math.random()*N.pts.length)]}while((dist(t,[N.x,N.y])<60||dist(t,[P.x,P.y])<120)&&++n<12);
+    N.path=[t];N.wait=k==='pruitt'?3+Math.random()*5:1.5+Math.random()*3;
+  }else if(!N.moving&&Math.random()<dt*0.3)N.dir=k==='pruitt'?(Math.random()<.5?'down':'downleft'):(Math.random()<.5?'up':(N.x<470?'downright':'downleft'));
+}
+function step(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  const arrived=move(P,dt,215);
+  if(P.moving&&P.turn){P.dir=dir4(P.vx,P.vy);P.turn=false}
+  if(arrived&&P.onArrive){const f=P.onArrive;P.onArrive=null;f()}
+  for(const k in NPC)npcAI(NPC[k],k,dt);
+  $('sound').textContent=SC[scene].label();
+  draw();requestAnimationFrame(step);
+}
+function shadow(x,y,sc){cx.fillStyle='rgba(10,8,20,.38)';cx.beginPath();cx.ellipse(x,y,70*sc*1.4,16*sc*1.4,0,0,Math.PI*2);cx.fill()}
+function sheet(img,A,meta,heightPx,frame,row,bob=0){
+  const k=heightPx/meta.body,w=meta.cw*k,h=meta.ch*k;
+  cx.drawImage(img,frame*meta.cw,row*meta.ch,meta.cw,meta.ch,Math.round(A.x-w/2),Math.round(A.y-(meta.ch-meta.foot)*k+bob),Math.round(w),Math.round(h));
+}
+function drawCop(){
+  if(S.inCar)return;
+  const sc=scaleAt(P.y),Hc=sc*487;shadow(P.x,P.y,sc);
+  if(S.crouched||!P.moving&&(P.dir==='down'||P.dir==='up')&&!S.crouched){
+    const im=S.crouched?IMG.crouch:P.dir==='up'?IMG.back:IMG.front;
+    const flip=S.crouched&&P.dir==='left',k=Hc/487,w=im.width*k,h=im.height*k;
+    cx.save();cx.translate(P.x,P.y);if(flip)cx.scale(-1,1);cx.drawImage(im,-w/2,-h,w,h);cx.restore();return;
+  }
+  const g=gait(P,27*sc/0.5);
+  sheet(IMG.copW,P,COP,Hc,g.frame??1,COP.rows[P.dir],g.bob*sc*6);
+}
+function drawNpc(N){
+  const sc=scaleAt(N.y),h=sc*487*N.size;shadow(N.x,N.y,sc*0.85*N.size);
+  const row=N.meta.rows[N.dir]??0;
+  const g=gait(N,(N.stride||15)*sc/0.5);
+  sheet(IMG[N.img],N,N.meta,h,g.frame??(row===0?0:1),row,g.bob*sc*5);
+}
+function draw(){
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.drawImage(IMG[SC[scene].bg],0,0,W,H);
+  const list=[{y:P.y,f:drawCop},...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
+  for(const d of list)d.f();
+}
+
+function boot(){
+  requestAnimationFrame(step);
+}
+function intro(){
+  say('Harbor Falls. 7:50 PM.\nAfter six months on medical leave, Officer Dan Kessler pulls into the lot of Precinct 9 for his first night watch back.\nBriefing starts at eight. The Sergeant will want to know you still notice things.','Police Special Forces Unit');
+  say('Everything you do, you type. That includes walking: GO TO CRUISER, WALK TO WOMAN, GO LEFT.\nSuggestions appear above the box as you type. Try LOOK AROUND, TALK TO WOMAN or TALK TO OFFICER.');
+}
+/* ---------- splash: insert coin ---------- */
+const sp=$('splash');let coined=false;
+function chime(){
+  try{const a=new (window.AudioContext||window.webkitAudioContext)();
+    [[988,0],[1319,.09]].forEach(([f,t])=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.12,a.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t+.35);
+      o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.4)});}catch(e){}
+}
+function insertCoin(){
+  if(coined)return;coined=true;chime();
+  $('credit').textContent='CREDIT 1';$('coin').classList.add('go');$('coin').querySelector('.ins').textContent='PLAYER 1 READY';
+  setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();intro()},900)},1100);
+}
+sp.addEventListener('click',insertCoin);
+window.addEventListener('keydown',e=>{if(!sp.isConnected)return;e.preventDefault();e.stopPropagation();if(!e.repeat)insertCoin()},true);
+sp.focus();
+}
+</script>
+</body>
+</html>
