@@ -1716,10 +1716,11 @@ function drawFr(img,m,i,x,y,k,flip,rot){const f=m[i];cx.save();cx.translate(Math
 const airborne=()=>scene==='cabin'&&['takeoff','hijack','down','landed'].includes(F.phase);
 function drawClouds(){
   if(!airborne()||!IMG.clouds)return;
-  const P0=330,sp=F.phase==='takeoff'?60:22;
+  const sp=F.phase==='takeoff'?60:20;
   WINP.forEach((poly,i)=>{const k=WINS[i];let x0=1e9,y0=1e9;poly.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y)});
     cx.save();cx.beginPath();poly.forEach(([x,y],j)=>j?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.clip();
-    const off=((F.cloudT*sp+i*97)%P0)*k;cx.drawImage(IMG.clouds,x0-8-off,y0-30*k,IMG.clouds.width*k,IMG.clouds.height*k);cx.restore()});
+    const B=IMG.clouds,bw=B.width*k,bh=B.height*k,off=((F.cloudT*sp+i*137)%B.width)*k,by=y0-(20+(i*23)%55)*k;
+    cx.drawImage(B,x0-8-off,by,bw,bh);cx.drawImage(B,x0-8-off+bw,by,bw,bh);cx.restore()});
 }
 function drawPaxAnim(right){
   if(scene!=='cabin'||!IMG.fPax)return;
