@@ -1117,9 +1117,13 @@ function draw(){
   if(scene==='cabin'){drawClouds();cx.drawImage(IMG.paxL,0,0);drawPaxAnim(0)}
   const list=[{y:P.y,f:S.dead&&scene!=='cabin'?drawDead:()=>{if(!drawSelfFlight())drawCop()}},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
   drawGate(list);list.sort((a,b)=>a.y-b.y);
-  for(const d of list)d.f();
-  if(scene==='cabin'){cx.drawImage(IMG.paxR,0,0);drawPaxAnim(1)}
-  if(SC[scene].fg)cx.drawImage(IMG[SC[scene].fg],0,0,W,H);
+  if(scene==='cabin'){ // seats, armrests and passengers first; hero, hostage and hijacker always on top
+    cx.drawImage(IMG.paxR,0,0);drawPaxAnim(1);cx.drawImage(IMG[SC.cabin.fg],0,0,W,H);
+    for(const d of list)d.f();
+  }else{
+    for(const d of list)d.f();
+    if(SC[scene].fg)cx.drawImage(IMG[SC[scene].fg],0,0,W,H);
+  }
   if(F.flash>0){cx.fillStyle='rgba(255,240,200,.25)';cx.fillRect(0,0,W,H)}
   if(shk)cx.restore();
 }
