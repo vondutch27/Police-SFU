@@ -147,7 +147,7 @@ const fine=matchMedia('(pointer:fine)').matches;
 
 /* ---------- assets ---------- */
 const IMG={};
-const files={agate:'assets/bg_agate.jpg',abridge:'assets/bg_abridge.jpg',abFg:'assets/fg_abridge.png',cabin:'assets/bg_cabin.jpg',paxL:'assets/pax_l.png',paxR:'assets/pax_r.png',pose:'assets/civ_poses.png',hij:'assets/hijacker.png',att:'assets/attendant.png',yard:'assets/bg_yard.jpg',ypatch:'assets/yard_patch.png',apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
+const files={agate:'assets/bg_agate.jpg',abridge:'assets/bg_abridge.jpg',abFg:'assets/fg_abridge.png',cabin:'assets/bg_cabin.jpg',paxL:'assets/pax_l.png',paxR:'assets/pax_r.png',pose:'assets/civ_poses.png',hij:'assets/hijacker.png',fHij:'assets/flt_hij.png',fAtt:'assets/flt_att.png',fMe:'assets/flt_me.png',fPax:'assets/flt_pax.png',fFx:'assets/flt_fx.png',clouds:'assets/clouds.png',cabFg:'assets/fg_cabin.png',att:'assets/attendant.png',yard:'assets/bg_yard.jpg',ypatch:'assets/yard_patch.png',apark:'assets/bg_apark.jpg',across:'assets/bg_across.jpg',aconc:'assets/bg_aconc.jpg',plane:'assets/plane.png',van:'assets/van.png',sedan:'assets/sedan.png',sedanB:'assets/sedan_b.png',sedanG:'assets/sedan_g.png',staff:'assets/bg_staff.jpg',intC:'assets/int_cruiser.png',intH:'assets/int_honda.png',intCfull:'assets/int_cruiser_full.jpg',intHfull:'assets/int_honda_full.jpg',copWc:'assets/cop_walk_sheet_civ.png',crouchc:'assets/cop_crouch_civ.png',bg:'assets/bg_station.jpg',lobby:'assets/bg_lobby.jpg',hall:'assets/bg_hall.jpg',front:'assets/cop_front.png',back:'assets/cop_back.png',crouch:'assets/cop_crouch.png',copW:'assets/cop_walk_sheet.png',girl:'assets/woman.png',pru:'assets/pruitt.png'};
 let loaded=0;const total=Object.keys(files).length;
 for(const k in files){const i=new Image();i.onload=()=>{if(++loaded===total)boot()};i.src=files[k];IMG[k]=i}
 // walk atlases: cell size, content height, foot offset from cell bottom, row per direction
@@ -189,7 +189,7 @@ const SC={
   yard:{bg:'yard',label:()=>'Pier 7 Yard',scale:y=>0.58+(y-930)/700*0.32,via:[[600,1330],[640,980]],walk:(x,y)=>{if(y<950||y>1650||x<135||x>925)return false;if(x>690&&y>995&&y<1262)return false;return true}},
   agate:{bg:'agate',label:()=>'Gate 04',scale:y=>0.64+(y-1030)/620*0.34,via:[[620,1150]],walk:(x,y)=>{if(x>=625&&x<=840&&y>=1025&&y<1085)return true;if(y<1080||y>1650||x<30||x>920)return false;return !inPoly(x,y,ROPE)}},
   abridge:{bg:'abridge',fg:'abFg',label:()=>'Jet Bridge',scale:()=>0.37,via:[],walk:(x,y)=>y>=930&&y<=950&&x>=390&&x<=935},
-  cabin:{bg:'cabin',label:()=>F.phase==='board'?'Flight 212':F.phase==='seated'?'Seat 14C':F.phase==='landed'?'Flight 212':'In Flight',scale:y=>cabinH(y)/487,via:[],walk:(x,y)=>{if(y<470||y>1440)return false;const c=270+(1200-y)*0.7;if(Math.abs(x-c)<42)return true;return y>1250&&x>50&&x<c+40}},
+  cabin:{bg:'cabin',fg:'cabFg',label:()=>F.phase==='board'?'Flight 212':F.phase==='seated'?'Seat 14C':F.phase==='landed'?'Flight 212':'In Flight',scale:y=>cabinH(y)*1.12/0.94/487,via:[],walk:(x,y)=>{if(y<470||y>1440)return false;const c=270+(1200-y)*0.7;if(Math.abs(x-c)<42)return true;return y>1250&&x>50&&x<c+40}},
   hall:{bg:'hall',label:()=>'Main Hallway',scale:y=>0.43+(y-920)/730*0.37,via:[[440,1010],[420,1460],[300,1230],[520,935],[720,930]],
     walk:(x,y)=>{if(y<925||y>1650||x<25||x>915)return false;return !inPoly(x,y,STAIRS)&&!inPoly(x+16,y,STAIRS)&&!inPoly(x,y-12,STAIRS)}},
 };
@@ -1114,11 +1114,11 @@ function draw(){
   if(scene==='apark')drawPlane();
   if(scene==='across')drawCrossing();
   if(scene==='yard')drawYard();
-  if(scene==='cabin')cx.drawImage(IMG.paxL,0,0);
-  const list=[{y:P.y,f:S.dead&&scene!=='cabin'?drawDead:()=>{if(!(S.dead&&scene==='cabin')&&!drawSelfFlight())drawCop()}},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
+  if(scene==='cabin'){drawClouds();cx.drawImage(IMG.paxL,0,0);drawPaxAnim(0)}
+  const list=[{y:P.y,f:S.dead&&scene!=='cabin'?drawDead:()=>{if(!drawSelfFlight())drawCop()}},...(scene==='across'?TR.cars.map(c=>({y:LANES[c.lane].bottom,f:()=>drawCar(c)})):[]),...Object.values(NPC).map(N=>({y:N.y,f:()=>drawNpc(N)}))].sort((a,b)=>a.y-b.y);
   drawGate(list);list.sort((a,b)=>a.y-b.y);
   for(const d of list)d.f();
-  if(scene==='cabin')cx.drawImage(IMG.paxR,0,0);
+  if(scene==='cabin'){cx.drawImage(IMG.paxR,0,0);drawPaxAnim(1)}
   if(SC[scene].fg)cx.drawImage(IMG[SC[scene].fg],0,0,W,H);
   if(F.flash>0){cx.fillStyle='rgba(255,240,200,.25)';cx.fillRect(0,0,W,H)}
   if(shk)cx.restore();
@@ -1567,7 +1567,7 @@ function readPapers(take){return needNear('y_papers',()=>{S.crouched=true;mark('
 function searchPallet(){return needNear('y_pallet',()=>{S.crouched=true;if(S.got.has('y_cutters'))return say('Just the bolt cutters you already marked.');mark('cutters');yardAward('cutters');say('You crouch and look under the pallets. Shoved deep in the gap: a pair of red-handled bolt cutters. That\'s how the padlock came off.\nYou leave them for the lab and set marker '+(S.marks.indexOf('cutters')+1)+'.')})}
 /* ---------- Mission: Flight 212 (plain clothes) ---------- */
 const POSE={cw:241,ch:342,ax:68}, HIJ={cw:225,ch:332,ax:135}, ATT={cw:149,ch:346,ax:78};
-const F={lookT:0,phase:'none',step:0,hi:0,crouch:false,aim:false,hijT:0,shake:0,down:false,flash:0};
+const F={who:'',drawT:0,smokeT:0,paxT:0,cloudT:0,wt:0,lookT:0,phase:'none',step:0,hi:0,crouch:false,aim:false,hijT:0,shake:0,down:false,flash:0};
 const HST=['away','away','turning','looking'];
 const hstate=()=>HST[F.hi];
 const SEAT=[372,890], STEPS=[[505,858],[562,778],[612,706],[670,620]], HIJPOS=[708,572], ATTPOS=[786,486];
@@ -1651,7 +1651,7 @@ function hijTurn(moved){
 }
 function spotted(){
   S.dead=true;P.path=[];F.aim=false;
-  setTimeout(()=>{gunshot();F.flash=.15;
+  setTimeout(()=>{gunshot();F.who='him';F.flash=.22;
     setTimeout(()=>{onClose=retryHijack;say((S.moveDeath?'He catches the movement out of the corner of his eye and spins around.':'He spins around and sees you standing in the aisle.')+' "HERO!" He fires before you can clear your jacket.\nYou were spotted. Watch his shoulders. When he starts to turn, freeze: CROUCH if you\'re standing, and don\'t move until he turns back. You can creep forward while crouched.\n\nPress OK to try again from your seat.','You Have Died')},700)},300);
 }
 function retryHijack(){S.moveDeath=false;S.dead=false;F.step=0;F.hi=0;F.crouch=false;F.aim=false;P.x=STEPS[0][0];P.y=STEPS[0][1];renderSugg()}
@@ -1678,14 +1678,14 @@ function drawGun(){
   if(F.phase!=='hijack')return null;
   if(!has('beretta'))return say('Your Beretta is back in your locker. Nice time to remember that.');
   if(F.step===0)return say('Not from your seat: there are a dozen heads between you and him.');
-  F.aim=true;F.crouch=false;return say('You slide the Beretta out from under your jacket and bring it up in both hands.'+(hstate()==='looking'?'':''));
+  F.aim=true;F.crouch=false;F.drawT=0.55;return say('You slide the Beretta out from under your jacket and bring it up in both hands.'+(hstate()==='looking'?'':''));
 }
 function takedown(){
   if(F.phase!=='hijack')return null;
   if(F.step<3)return say('Too far, with too many passengers in the line of fire. Get closer: SNEAK FORWARD.');
   if(hstate()==='looking'&&!F.aim)return spotted();
   if(!has('beretta'))return say('No gun. Just you, a butterscotch and a bad idea.');
-  F.aim=true;F.phase='down';gunshot();F.flash=.15;
+  F.aim=true;F.crouch=false;F.phase='down';gunshot();F.who='me';F.flash=.2;F.smokeT=1.1;
   setTimeout(()=>{F.down=true;award('f_takedown',5);
     say('"POLICE! DROP IT!"\nHe spins, bringing his pistol around. You fire once. The round takes him high in the shoulder, and his gun clatters away into the galley. The attendant scrambles clear.\nFor a second the cabin is silent. Then 120 passengers start cheering.','Takedown');
     say(has('handcuffs')?'He\'s down and groaning. CUFF HIM before he gets ideas.':'He\'s down and groaning. You have no handcuffs, so CUFF HIM with his own belt.');
@@ -1704,32 +1704,69 @@ function leavePlane(){
   return say(F.phase==='seated'?'The door is closed. You\'re taxiing.':'You\'re thirty thousand feet up. There\'s nowhere to go.');
 }
 function flightStep(dt){
-  if(F.shake>0)F.shake-=dt;if(F.lookT>0)F.lookT-=dt;if(F.flash>0)F.flash-=dt;
+  if(F.shake>0)F.shake-=dt;if(F.lookT>0)F.lookT-=dt;if(F.flash>0)F.flash-=dt;if(F.drawT>0)F.drawT-=dt;if(F.smokeT>0)F.smokeT-=dt;
+  F.paxT+=dt;if(airborne())F.cloudT+=dt;if(P.moving)F.wt+=dt;
   if(F.phase==='hijack'||F.phase==='down')F.hijT+=dt;
+}
+const FR={"flt_hij":[[0,0,109,195,43,195],[111,0,109,195,46,195],[222,0,94,194,48,194],[318,0,146,191,75,191],[466,0,105,194,54,194],[573,0,129,193,79,193],[704,0,130,191,79,191],[836,0,228,182,114,182],[1066,0,211,186,114,186]],"flt_att":[[0,0,67,195,32,195],[69,0,75,196,39,196],[146,0,82,195,44,195],[230,0,82,195,44,195],[314,0,78,199,42,199],[394,0,78,198,48,198],[474,0,80,145,54,145],[556,0,104,199,58,199]],"flt_me":[[0,0,86,193,38,193],[88,0,94,192,44,192],[184,0,88,192,40,192],[274,0,82,191,38,191],[358,0,86,134,38,136],[446,0,93,144,46,146],[541,0,94,145,52,145],[637,0,71,196,48,196],[710,0,111,146,62,146]],"flt_pax":[[0,0,88,151,45,151],[90,0,87,151,44,152],[179,0,84,148,47,148],[265,0,84,148,47,149],[351,0,90,150,46,150],[443,0,90,148,46,148],[535,0,78,146,42,147],[615,0,78,151,42,151]],"flt_fx":[[0,0,102,78,102,39],[104,0,190,112,190,56],[296,0,160,94,80,47],[458,0,86,60,43,30]]};
+const WINP=[[[571,371],[582,368],[595,368],[598,378],[596,403],[595,425],[588,440],[572,447],[562,448],[559,438],[560,412],[564,385]],[[486,442],[498,439],[510,439],[514,450],[512,475],[510,498],[503,514],[487,521],[476,522],[473,512],[474,485],[478,457]],[[397,510],[410,506],[423,506],[427,517],[425,544],[423,568],[416,585],[398,592],[388,593],[384,583],[385,554],[390,525]],[[299,584],[312,580],[326,580],[330,592],[328,620],[326,645],[318,662],[300,670],[289,671],[285,660],[286,630],[291,600]],[[194,667],[207,663],[222,663],[226,676],[224,706],[222,732],[214,750],[195,759],[183,760],[179,748],[180,716],[185,684]],[[86,749],[101,744],[116,744],[121,758],[119,789],[116,817],[107,836],[87,845],[75,846],[70,834],[71,800],[77,767]]],WINS=[0.88, 0.92, 0.96, 1.0, 1.06, 1.12];
+const PAXA=[[0, 533.6, 1238.7, 1.19, 1], [2, 199.0, 1090.2, 1.17, 0], [4, 211.8, 969.0, 1.06, 0], [6, 450.3, 806.1, 0.96, 0]]; // [frame, x, y, scale, rightColumn]
+const FIG=y=>cabinH(y)*1.12, FIGH=y=>cabinH(y)*1.15;
+function drawFr(img,m,i,x,y,k,flip,rot){const f=m[i];cx.save();cx.translate(Math.round(x),Math.round(y));if(rot)cx.rotate(rot);if(flip)cx.scale(-1,1);cx.drawImage(img,f[0],f[1],f[2],f[3],-f[4]*k,-f[5]*k,f[2]*k,f[3]*k);cx.restore()}
+const airborne=()=>scene==='cabin'&&['takeoff','hijack','down','landed'].includes(F.phase);
+function drawClouds(){
+  if(!airborne()||!IMG.clouds)return;
+  const P0=330,sp=F.phase==='takeoff'?60:22;
+  WINP.forEach((poly,i)=>{const k=WINS[i];let x0=1e9,y0=1e9;poly.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y)});
+    cx.save();cx.beginPath();poly.forEach(([x,y],j)=>j?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.clip();
+    const off=((F.cloudT*sp+i*97)%P0)*k;cx.drawImage(IMG.clouds,x0-8-off,y0-30*k,IMG.clouds.width*k,IMG.clouds.height*k);cx.restore()});
+}
+function drawPaxAnim(right){
+  if(scene!=='cabin'||!IMG.fPax)return;
+  PAXA.filter(a=>a[4]===right).sort((a,b)=>a[2]-b[2]).forEach((a,n)=>{const fr=a[0]+((Math.floor(F.paxT/(1.1+n*0.23)+n)%2));drawFr(IMG.fPax,FR.flt_pax,fr,a[1],a[2],a[3],false)});
 }
 function drawGate(list){
   if(scene==='agate'&&!S.flightDone)list.push({y:1118,f:()=>drawCell(IMG.att,ATT,0,592,1118,scaleAt(1118)*487*0.93,false)});
   if(scene!=='cabin')return;
   const hf=F.phase==='hijack'||F.phase==='down'||F.phase==='landed';
+  const [hx,hy]=HIJPOS;
   if(F.phase!=='none'){ // flight attendant
-    const fr=hf&&!F.down?(Math.floor(F.hijT*1.2)%2?3:2):F.down?0:0;
-    const [ax,ay]=hf&&!F.down?[HIJPOS[0]+52,HIJPOS[1]-58]:ATTPOS;
-    list.push({y:ay,f:()=>drawCell(IMG.att,ATT,F.hijT<.8&&hf&&!F.down?1:fr,ax,ay,cabinH(ay)*1.25,false)});
+    let fr=0,ax=ATTPOS[0],ay=ATTPOS[1];
+    if(hf){ax=hx+50;ay=hy-55;
+      if(F.phase==='hijack')fr=F.hijT<1.2?1:(Math.floor(F.hijT*2.6)%2?5:4);
+      else if(F.phase==='down')fr=6;else fr=7;}
+    const k=FIG(ay)/(fr>=4?199:195);
+    list.push({y:ay,f:()=>drawFr(IMG.fAtt,FR.flt_att,fr,ax,ay,k,false)});
   }
   if(hf){
-    const [hx,hy]=HIJPOS;
-    if(F.down)list.push({y:hy,f:()=>{cx.save();cx.translate(hx-15,hy+30);cx.rotate(0.61);cx.scale(0.7,0.8);drawCell(IMG.hij,HIJ,0,0,0,cabinH(hy)*1.25,false);cx.restore()}});
-    else{const st=hstate(),look=F.lookT>0||st==='turning'||F.phase==='down';
-      const fr=F.hijT<.9?Math.min(3,Math.floor(F.hijT*4)):st==='turning'&&F.lookT<=0?1:3;
-      list.push({y:hy,f:()=>drawCell(IMG.hij,HIJ,fr,hx,hy,cabinH(hy)*1.25,!look)});}
+    const k=FIGH(hy)/195;
+    if(F.phase==='landed'||F.down){list.push({y:hy,f:()=>{drawFr(IMG.fHij,FR.flt_hij,F.phase==='landed'?8:7,hx+32,hy+60,k*0.64,false,-0.35);drawFr(IMG.fFx,FR.flt_fx,3,hx+80,hy-30,k*0.3,false,0.4)}});return}
+    let fr;
+    if(F.phase==='down')fr=3;
+    else if(S.dead)fr=2;
+    else if(F.hijT<2.4)fr=4+Math.min(2,Math.floor(F.hijT*1.6));
+    else if(F.lookT>0)fr=Math.floor(F.lookT*3)%2?5:6;
+    else fr=hstate()==='turning'?1:0;
+    list.push({y:hy,f:()=>{drawFr(IMG.fHij,FR.flt_hij,fr,hx,hy,k,false);
+      if(F.flash>0&&F.who==='him'){drawFr(IMG.fFx,FR.flt_fx,1,hx-46*k,hy-113*k,k*0.42,false,-0.4)}}});
   }
 }
 function drawSelfFlight(){ // returns true if it drew the player
-  if(scene==='cabin'&&(F.phase==='seated'||F.phase==='takeoff'||(F.phase==='hijack'&&F.step===0))&&!P.moving){drawCell(IMG.pose,POSE,0,SEAT[0],SEAT[1],cabinH(SEAT[1])*1.05,false);return true}
-  if(scene==='cabin'&&!P.moving&&(F.phase==='hijack'||F.phase==='down'||F.phase==='landed')&&F.step>0){
-    if(F.crouch){const im=IMG.crouchc,h=cabinH(P.y)*0.72,k=h/im.height;cx.save();cx.translate(P.x,P.y);cx.drawImage(im,-im.width*k/2,-h,im.width*k,h);cx.restore();return true}
-    drawCell(IMG.pose,POSE,F.aim?2:1,P.x,P.y,cabinH(P.y),false);
-    if(F.flash>0){cx.fillStyle='rgba(255,230,140,.9)';cx.beginPath();cx.arc(P.x+cabinH(P.y)*.62,P.y-cabinH(P.y)*.8,14,0,7);cx.fill()}
+  if(scene!=='cabin')return false;
+  if((F.phase==='seated'||F.phase==='takeoff'||(F.phase==='hijack'&&F.step===0))&&!P.moving){drawCell(IMG.pose,POSE,0,SEAT[0],SEAT[1],cabinH(SEAT[1])*1.05,false);return true}
+  const fig=FIG(P.y),up=P.path&&P.path.length&&P.path[0][1]<P.y-2;
+  if(P.moving){
+    if(F.crouch&&F.step>0){drawFr(IMG.fMe,FR.flt_me,5+(Math.floor(F.wt*5)%2),P.x,P.y,fig/196,false);return true}
+    if(up){drawFr(IMG.fMe,FR.flt_me,Math.floor(F.wt*7)%4,P.x,P.y,fig/193,false);return true}
+    return false;
+  }
+  if(F.phase==='landed'&&F.step>0){drawFr(IMG.fMe,FR.flt_me,8,P.x,P.y,fig/196,false);return true}
+  if((F.phase==='hijack'||F.phase==='down')&&F.step>0){
+    if(F.crouch){drawFr(IMG.fMe,FR.flt_me,4,P.x,P.y,fig/196,false);return true}
+    if(F.drawT>0){drawFr(IMG.fMe,FR.flt_me,7,P.x,P.y,fig/196,false);return true}
+    const h=fig/0.974;drawCell(IMG.pose,POSE,F.aim?2:1,P.x,P.y,h,false);
+    if(F.flash>0&&F.who==='me')drawFr(IMG.fFx,FR.flt_fx,1,P.x+h*.33,P.y-h*.64,h/330,true,-0.75);
+    if(F.smokeT>0){cx.globalAlpha=Math.min(1,F.smokeT/0.6);drawFr(IMG.fFx,FR.flt_fx,2,P.x+h*.4+(1-F.smokeT)*16,P.y-h*.72-(1-F.smokeT)*30,h/380,false);cx.globalAlpha=1}
     return true;
   }
   return false;
